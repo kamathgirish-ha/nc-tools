@@ -23,9 +23,16 @@ section{display:flex;flex-direction:column;gap:16px}.group{display:flex;gap:3px}
 
 button:not(.pick):not(:disabled):hover{background:#f5d880}
 .group button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #181610;outline:1px solid var(--gold)}
-#feedback{font-size:14px;color:#f0d699}
-#feedback:has(#status:empty):has(#duration:empty){display:none}
-#duration{color:#ddd7ca;font-variant-numeric:tabular-nums}
+#feedback{font-size:14px;color:#f1efea}
+.message-line{display:flex;align-items:baseline;gap:6px}
+.message-line>span:first-child{flex:none;font-weight:bold}
+.message-line[data-kind=success]{color:#a6d9ad}
+.message-line[data-kind=warning]{color:#f0d699}
+.message-line[data-kind=error]{color:#ffb0ac}
+.message-line+.message-line:not([hidden]){margin-top:4px}
+.message-line>div{min-width:0}
+
+#duration{font-variant-numeric:tabular-nums}#duration.completed{color:#a6d9ad}
 progress{display:block;width:100%;height:10px;accent-color:var(--gold);margin-bottom:6px}
 progress[hidden]{display:none}
 .controls{display:flex;flex-direction:column;gap:10px}
@@ -45,7 +52,7 @@ footer{padding-block:14px}footer span{margin-right:auto}a{color:#d6c598}dialog{m
  aside,section{padding:12px;gap:8px}
  #sides{gap:10px}
  .pick{padding:6px 10px}
- .pick img,.placeholder{height:clamp(52px,calc(30dvh - 160px),120px);margin:3px auto}
+ .pick img,.placeholder{height:clamp(48px,calc(30dvh - 176px),110px);margin:3px auto}
  .privacy{padding-top:6px}
 
  button,.actions button{padding:7px 12px;min-height:38px}

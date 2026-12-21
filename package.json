@@ -5,7 +5,7 @@
   "license": "AGPL-3.0-only",
   "scripts": {
     "dev": "node server.js",
-    "test": "node tests/dev.cjs",
+    "test": "node tests/dev.cjs && node tests/status.cjs",
     "assets": "node assets.js"
   },
   "devDependencies": {

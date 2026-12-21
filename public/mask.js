@@ -1,11 +1,13 @@
-import {segmentForeground} from './vendor/imgly.mjs';
+import {preload,segmentForeground} from './vendor/imgly.mjs';
+import {messages as M,UserError} from './messages.js';
+let engineLoaded=false;
 const config={model:'isnet_fp16',device:'cpu',publicPath:new URL('/vendor/',location.href).href,output:{format:'image/x-rgba8'}};
 // Coverage is a review hint, not a confidence score. Close crops can be valid.
 export function assessMask(kept,total,touchesEdge){
- if(!kept||kept===total)throw Error('No clear mask');
- if(kept/total<0.01)return 'Very little remains. Check that the coin is visible.';
- if(kept/total>0.98)return 'Almost the entire photo remains. Check the background.';
- if(touchesEdge)return 'The result touches the photo edge. Check for a clipped rim or leftover background.';
+ if(!kept||kept===total)throw new UserError(M.unclear);
+ if(kept/total<0.01)return M.tooLittle;
+ if(kept/total>0.98)return M.tooMuch;
+ if(touchesEdge)return M.edge;
  return '';
 }
 export async function isolate({file,width,height},stage){
@@ -18,9 +20,14 @@ export async function isolate({file,width,height},stage){
   canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));
   ctx.drawImage(image,0,0,canvas.width,canvas.height);
   const input=await new Promise(resolve=>canvas.toBlob(resolve));
-  stage('Removing background on this device…');
+  if(!engineLoaded){
+   stage(M.loading);
+   await preload(config);
+   engineLoaded=true;
+  }
+  stage(M.removing);
   const mask=new Uint8ClampedArray(await (await segmentForeground(input,config)).arrayBuffer());
-  stage('Checking the result…');
+  stage(M.checking);
   if(mask.length!==canvas.width*canvas.height*4)throw Error('Unexpected mask size');
   for(let i=3;i<mask.length;i+=4)if(mask[i]>=245)mask[i]=255;
   ctx.putImageData(new ImageData(mask,canvas.width,canvas.height),0,0);
@@ -41,10 +48,10 @@ export async function isolate({file,width,height},stage){
   }
   const warning=assessMask(kept,width*height,top===0||left===0||bottom===height-1||right===width-1);
   const size=Math.min(bottom-top+1,right-left+1);
-  const message=size<280?'Coin may look soft on Free and 4K canvases.':size<990?'Coin may look soft on a 4K canvas.':'Inspect the rim before saving.';
-  stage('Preparing transparent PNG…');
+  const resolutionWarning=size<280?M.lowResolution:size<990?M.resolution4k:'';
+  stage(M.exporting);
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
   if(!blob)throw Error('PNG export failed');
-  return {blob,message,warning};
+  return {blob,resolutionWarning,warning};
  }finally{image.close();canvas.width=canvas.height=0}
 }

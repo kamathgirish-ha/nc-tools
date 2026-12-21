@@ -1,6 +1,6 @@
 # NumisCanvas Tools
 
-Remove the background from one obverse or reverse photograph at a time. Compare the result and check the rim before saving. JPEG, PNG and WebP input, transparent PNG output. The browser suggests the source folder when both file pickers are available. Otherwise the browser controls the download location.
+Remove the background from one obverse or reverse image at a time. Compare the result and check the rim before saving. JPEG, PNG and WebP input, transparent PNG output. The browser suggests the source folder when both file pickers are available. Otherwise the browser controls the download location.
 
 ## Local development
 
@@ -14,16 +14,18 @@ npm test
 npm run dev
 ```
 
-The browser test starts its own loopback server and uses real CPU inference on both sample photos. It checks dimensions, fully opaque pixel colours, transparency, download naming, simulated file handles, independent replacement, reset and mobile width. Screenshots go to test-results. Check actual OS picker behaviour and representative coin photographs manually.
+The browser test starts its own loopback server and uses real CPU inference on both sample images. It checks dimensions, fully opaque pixel colours, transparency, download naming, simulated file handles, independent replacement, reset and mobile width. Screenshots go to test-results. Check actual OS picker behaviour and representative coin images manually.
+
+The status regression test simulates mask failures, coverage warnings, unavailable samples and invalid imports. The Dev suite measures real inference and checks save success and failure, status timing and responsive layouts.
 
 ## Dev limitations
 
-HEIC, HEIF and DNG/RAW input are outside the MVP scope. Convert to a supported image format before import.
+HEIC, HEIF and DNG/RAW input are outside the MVP scope. Convert to a supported image format before import. Slabbed and encapsulated coins are also outside the MVP scope.
 
 
-- Up to 40 megapixels and 16,384 pixels per edge. Large photos can exhaust browser memory. The model uses a copy scaled to at most 1,536 pixels per edge. Its mask is applied at the original dimensions. Alpha values from 245 upwards become opaque. Partially transparent edges can undergo colour rounding.
+- Up to 40 megapixels and 16,384 pixels per edge. Large images can exhaust browser memory. The model uses a copy scaled to at most 1,536 pixels per edge. Its mask is applied at the original dimensions. Alpha values from 245 upwards become opaque. Partially transparent edges can undergo colour rounding.
 - The shorter side of the mask bounding box drives advisory warnings below 280 px for Free and 990 px for 4K.
-- Photos remain in the browser. Local assets include the model and runtime. The loopback server permits dynamic JavaScript evaluation for IMG.LY's ndarray dependency. Review this policy before hosting.
+- Images remain in the browser during background removal. Local assets include the model and runtime. The loopback server permits dynamic JavaScript evaluation for IMG.LY's ndarray dependency. Review this policy before hosting.
 - See LICENSE and the generated vendor notices. Before distribution review model, runtime and brand permissions and provide matching source for the deployed build.
 
 ## CCAS-58 review checks

@@ -1,8 +1,9 @@
+import {messages as M,UserError} from './messages.js';
 function checkSize(width,height){
  if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1)
-  throw Error('Invalid photo dimensions.');
+  throw new UserError(M.dimensions);
  if(width*height>40000000||Math.max(width,height)>16384)
-  throw Error('This Dev build supports up to 40 MP and 16,384 px per edge. Try a smaller copy.');
+  throw new UserError(M.limit);
 }
 const $=id=>document.getElementById(id);
 const sides=['Obverse','Reverse'];
@@ -51,32 +52,44 @@ function render(){
  $('remove').textContent=p.processing?'Processing…':p.output?'Background Removed':'Remove Background';
  $('save').disabled=busy||!p.output;
  $('sample').disabled=$('reset').disabled=busy;
- $('status').textContent=[p.warning,p.message].filter(Boolean).join(' ');
- document.querySelector('progress').hidden=!p.processing;
- $('duration').textContent=p.duration||'';
+ renderFeedback(p);
  transform();
+}
+function renderFeedback(p){
+ const kind=p.kind||'info';
+ $('status').textContent=p.message||'';
+ $('duration').textContent=p.duration||'';
+ $('duration').classList.toggle('completed',!!p.output);
+ $('status-line').dataset.kind=kind;
+ $('status-icon').textContent={info:'ⓘ',success:'✓',warning:'⚠',error:'×'}[kind];
+ $('status-line').hidden=!p.message&&!p.duration;
+ $('warning-text').textContent=p.warning||'';
+ $('warning-line').hidden=!p.warning;
+ document.querySelector('progress').hidden=!p.processing;
+ $('feedback').hidden=!p.processing&&!p.message&&!p.duration&&!p.warning;
 }
 function discard(p){for(const url of [p.url,p.output])if(url)URL.revokeObjectURL(url)}
 async function setPhoto(i,file,handle){
  const name=file.name;
  if(!['image/jpeg','image/png','image/webp'].includes(file.type)){
-  throw Error('Choose a JPEG, PNG or WebP image.');
+  throw new UserError(M.unsupported);
  }
  const image=await createImageBitmap(file);
  const {width,height}=image;image.close();
  checkSize(width,height);
  discard(photos[i]);
  photos[i]={file,name,handle,url:URL.createObjectURL(file),width,height,
- message:Math.min(width,height)<990?'This photo may look soft on a 4K canvas. You can still continue.':''};
+ warning:Math.min(width,height)<990?M.initialResolution:''};
  select(i);
 }
-async function task(i,fn){
+async function task(i,fn,fallback=M.importFailed){
  if(busy)return;
  busy=true;render();
  try{await fn()}catch(e){
   if(e.name!=='AbortError'){
    console.error(e);
-   photos[i].message=e.name==='Error'?e.message:'Could not process this photo. Try a smaller JPEG or PNG.';
+   photos[i].message=e instanceof UserError?e.message:fallback;
+   photos[i].kind='error';
   }
  }finally{busy=false;render()}
 }
@@ -85,18 +98,18 @@ function choose(i){
  select(i);
  if(!window.showOpenFilePicker){$('file').value='';$('file').click();return}
  task(i,async()=>{
-  const [handle]=await showOpenFilePicker({types:[{description:'Photographs',accept:{'image/jpeg':['.jpg','.jpeg'],'image/png':['.png'],'image/webp':['.webp']}}]});
+  const [handle]=await showOpenFilePicker({types:[{description:'Images',accept:{'image/jpeg':['.jpg','.jpeg'],'image/png':['.png'],'image/webp':['.webp']}}]});
   await setPhoto(i,await handle.getFile(),handle);
  });
 }
 $('file').onchange=()=>{const i=current,file=$('file').files[0];if(file)task(i,()=>setPhoto(i,file))};
 $('empty').onclick=()=>choose(current);
-$('sample').onclick=()=>task(0,async()=>{
- if(photos.some(p=>p.url)&&!confirm('Replace both photos with samples?'))return;
+$('sample').onclick=()=>task(current,async()=>{
+ if(photos.some(p=>p.url)&&!confirm(M.confirmSample))return;
  for(const side of sides){
   const name='guide-'+side.toLowerCase()+'.png';
   const response=await fetch('/'+name);
-  if(!response.ok)throw Error('Sample photos are unavailable.');
+  if(!response.ok)throw new UserError(M.sampleUnavailable);
   // The Designer artwork is transparent. Give only the demo inputs a removable backdrop.
   const image=await createImageBitmap(await response.blob());
   const canvas=document.createElement('canvas');
@@ -107,46 +120,47 @@ $('sample').onclick=()=>task(0,async()=>{
   ctx.drawImage(image,0,0);
   image.close();
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
-  if(!blob)throw Error('Could not prepare the sample photo.');
+  if(!blob)throw new UserError(M.sampleFailed);
   await setPhoto(sides.indexOf(side),new File([blob],name,{type:'image/png'}));
  }
  select(0);
-});
+},M.sampleFailed);
 $('reset').onclick=()=>{
- if(photos.some(p=>p.url)&&!confirm('Clear both photos and unsaved results?'))return;
+ if(photos.some(p=>p.url)&&!confirm(M.confirmReset))return;
  photos.forEach(discard);photos.splice(0,2,{},{});$('file').value='';select(0);
 };
 $('remove').onclick=()=>{
  const i=current,p=photos[i];
  task(i,async()=>{
   const start=performance.now();
-  p.processing=true;p.duration='';p.message='Preparing photo...';render();
-  const stage=message=>{p.message=message;$('status').textContent=message};
+  p.processing=true;p.duration='';p.warning='';p.kind='info';p.message=M.preparing;render();
+  const stage=message=>{p.message=message;renderFeedback(p)};
   try{
    const {isolate}=await import('./mask.js');
    const result=await isolate(p,stage);
    p.output=URL.createObjectURL(result.blob);
-   p.warning=result.warning;p.message=result.message;
+   p.warning=[result.warning,result.resolutionWarning].filter(Boolean).join(' ');
+   p.kind='success';p.message=M.review;
    if(current===i){mode='compare';resetZoom()}
-  }catch(e){console.error(e);p.message='Background removal failed. Try a smaller, well-lit photo on a contrasting surface.'}
+  }catch(e){console.error(e);p.kind='error';p.message=e instanceof UserError?e.message:M.removalFailed}
   finally{
    p.processing=false;
-   p.duration=(p.output?'Completed in ':'Stopped after ')+((performance.now()-start)/1000).toFixed(1)+' s.';
+   p.duration=(p.output?'Background removed in ':'Processing stopped after ')+((performance.now()-start)/1000).toFixed(1)+' seconds.';
   }
  });
 };
 $('save').onclick=()=>{
  const i=current,p=photos[i],name=p.name.replace(/\.[^.]+$/,'')+'_transparent.png';
  if(!window.showSaveFilePicker){
-  const link=document.createElement('a');link.download=name;link.href=p.output;link.click();return;
+  const link=document.createElement('a');link.download=name;link.href=p.output;link.click();p.kind='success';p.message=M.download;renderFeedback(p);return;
  }
  task(i,async()=>{
   const handle=await showSaveFilePicker({suggestedName:name,...(p.handle?{startIn:p.handle}:{}),types:[{description:'Transparent PNG',accept:{'image/png':['.png']}}]});
-  for(const original of photos)if(original.handle&&await handle.isSameEntry(original.handle))throw Error('Choose a different filename to protect the original.');
+  for(const original of photos)if(original.handle&&await handle.isSameEntry(original.handle))throw new UserError(M.overwrite);
   const stream=await handle.createWritable();
   await stream.write(await (await fetch(p.output)).blob());await stream.close();
-  p.message='Saved '+handle.name;
- });
+  p.kind='success';p.message=M.saved;
+ },M.saveFailed);
 };
 function transform(){
  document.querySelectorAll('.pane img').forEach(img=>img.style.transform='translate('+x+'px,'+y+'px) scale('+zoom+')');

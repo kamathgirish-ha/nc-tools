@@ -19,7 +19,7 @@ const assert=require('node:assert/strict');
  assert(await page.evaluate(async()=>{
   const {assessMask}=await import('/mask.js');
   for(const kept of [0,1000]){
-   try{assessMask(kept,1000,false);return false}catch(e){if(e.message!=='No clear mask')throw e}
+   try{assessMask(kept,1000,false);return false}catch(e){if(e.message!=='Unable to distinguish the coin from its background. Please try an image with greater contrast.')throw e}
   }
   return [assessMask(5,1000,false),assessMask(990,1000,false),assessMask(500,1000,true)].every(Boolean)&&!assessMask(500,1000,false);
  }));
@@ -30,6 +30,11 @@ const assert=require('node:assert/strict');
   return fonts.length===1 && fonts[0].status==='loaded' && title.fontFamily.includes('Yatra One')
    && getComputedStyle(document.querySelector('#remove')).fontFamily.startsWith('Arial');
  }));
+ assert.equal(await page.textContent('aside h2'),'Coin Images');
+ await page.evaluate(()=>{
+  window.stages=[];
+  new MutationObserver(()=>window.stages.push(document.querySelector('#status').textContent)).observe(document.querySelector('#status'),{childList:true,subtree:true});
+ });
  await click('#sample');
  await page.waitForSelector('#original img:visible');
  await page.screenshot({path:'test-results/before.jpg'});
@@ -51,16 +56,21 @@ const assert=require('node:assert/strict');
   }
   await click('#remove');
   assert(await page.locator('progress').isVisible());
-  await page.waitForFunction(()=>!document.querySelector('#save').disabled||document.querySelector('#status').textContent.includes('failed'),null,{timeout:120000});
+  await page.waitForFunction(()=>!document.querySelector('#save').disabled||document.querySelector('#status-line').dataset.kind==='error',null,{timeout:120000});
   assert(await page.locator('progress').isHidden());
   const duration=await page.textContent('#duration');
-  assert.match(duration,/Completed in [0-9]+[.][0-9] s/);
+  assert.match(duration,/Background removed in [0-9]+[.][0-9] seconds[.]/);
+  assert.equal(await page.locator('#status-line').getAttribute('data-kind'),'success');
+  assert.equal(await page.textContent('#status'),'Please review the result before saving.');
   console.log(duration);
   if(side==='obverse'){
    assert(await page.locator('footer a').evaluateAll(links=>links.length===3&&links.every(a=>a.target==='_blank'&&a.relList.contains('noopener'))));
    const [popup]=await Promise.all([page.waitForEvent('popup',{timeout:5000}),click('a[href="/LICENSE.txt"]')]);
    await popup.close();
    assert.equal(await page.textContent('#duration'),duration);
+   const stages=await page.evaluate(()=>window.stages);
+   assert(stages.includes('Loading the background removal engine…'));
+   assert(stages.includes('Removing the background from your image…'));
   }
   console.log(side,await page.locator('#status').textContent());
   assert(await page.locator('#save').isEnabled());
@@ -87,11 +97,21 @@ const assert=require('node:assert/strict');
    await click('#save');
    await page.waitForFunction(()=>window.saved,null,{timeout:4000});
    assert.deepEqual(await page.evaluate(()=>[window.folderOK,window.format,window.saved]),[true,'image/png','coin.R_transparent.png']);
+   assert.equal(await page.textContent('#status'),'Image saved successfully.');
+   await page.evaluate(()=>{window.originalSavePicker=window.showSaveFilePicker;window.showSaveFilePicker=async()=>{throw new DOMException('Denied','NotAllowedError')}});
+   await click('#save');
+   await page.waitForFunction(()=>document.querySelector('#status').textContent.startsWith('Unable to save the image.'));
+   assert.equal(await page.locator('#status-line').getAttribute('data-kind'),'error');
+   assert(await page.locator('#save').isEnabled());
+   await page.evaluate(()=>window.showSaveFilePicker=window.originalSavePicker);
+   await click('#save');
+   await page.waitForFunction(()=>document.querySelector('#status').textContent==='Image saved successfully.');
    continue;
   }
   await page.evaluate(()=>Object.defineProperty(window,'showSaveFilePicker',{value:undefined,configurable:true}));
   const [download]=await Promise.all([page.waitForEvent('download',{timeout:4000}),click('#save')]);
   assert.equal(download.suggestedFilename(),'guide-'+side+'_transparent.png');
+  assert.equal(await page.textContent('#status'),'Your transparent PNG download has started.');
  }
  // Check the processed comparison, including laptop height and wide monitors.
  for(const [width,height] of [[320,568],[390,844],[768,1024],[844,390],[1024,768],[1280,720],[1366,768],[1920,1080],[2560,1440]]){
@@ -115,10 +135,19 @@ const assert=require('node:assert/strict');
  await page.waitForFunction(()=>document.querySelector('#save').disabled&&!document.querySelector('#remove').disabled);
  for(const [name,mimeType] of [['coin.heic','image/heic'],['coin.heif','image/heif'],['coin.dng','image/x-adobe-dng']]){
   await page.locator('#file').setInputFiles({name,mimeType,buffer:Buffer.from([0])});
-  await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('Choose a JPEG, PNG or WebP image.'));
+  await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('Please select a JPEG, PNG or WebP image.'));
   assert(await page.locator('#remove').isEnabled());
   assert.equal(await page.locator('.side:nth-child(2) .filename').textContent(),'guide-reverse.png');
  }
+ assert.equal(await page.locator('#status-line').getAttribute('data-kind'),'error');
+ const tiny=await page.evaluate(async()=>{
+  const c=document.createElement('canvas');c.width=c.height=64;
+  return Array.from(new Uint8Array(await (await new Promise(r=>c.toBlob(r,'image/png'))).arrayBuffer()));
+ });
+ await page.locator('#file').setInputFiles({name:'tiny.png',mimeType:'image/png',buffer:Buffer.from(tiny)});
+ await page.waitForFunction(()=>document.querySelector('#warning-text').textContent.includes('insufficient resolution'));
+ assert(await page.locator('#warning-line').isVisible());
+ assert(await page.locator('#remove').isEnabled());
  await click('.side:first-child .pick');assert(await page.locator('#save').isEnabled());
  page.on('dialog',dialog=>dialog.accept());await click('#reset');assert(await page.locator('#empty').isVisible());
  assert.deepEqual(unexpected,[]);console.log('PASS');
