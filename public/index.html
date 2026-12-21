@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NumisMask · NumisCanvas</title><link rel="stylesheet" href="/style.css"><link rel="icon" href="data:,">
+<meta name="numismask-env" content="@ENV@"><meta name="numismask-ga" content="@GA_ID@">
 <script type="importmap">{"imports":{"onnxruntime-web":"/vendor/ort.mjs"}}</script><script type="module" src="/app.js"></script></head>
 <body>
 <header><div class="wrap header-row">
@@ -14,6 +15,7 @@
    <button type="button" id="toggle-images" aria-controls="coin-images" aria-expanded="true">Hide Coin Images</button>
    <button type="button" id="reset">New Session</button>
    <a href="/licences.html" target="_blank" rel="noopener noreferrer">Open Source Licences</a>
+   <button type="button" id="cookie-settings">Cookie Settings</button>
   </nav>
  </div>
 </div></header>
@@ -32,4 +34,4 @@
 
 </section></div></main>
 <footer class="wrap row"><span>@DEPLOYMENT@ · @BUILD@</span><a target="_blank" rel="noopener noreferrer" href="https://github.com/kamathgirish-ha/nc-tools/tree/@COMMIT@">Source Code</a><a target="_blank" rel="noopener noreferrer" href="/LICENSE.txt">AGPL v3</a><a target="_blank" rel="noopener noreferrer" href="/licences.html">Open Source Licences</a></footer>
-<dialog><h2>How It Works</h2><p>Choose the obverse, reverse or both. Use an image of a single loose coin against a contrasting background. Coins in slabs or capsules are currently unsupported. Keep the entire rim in focus.</p><p>Supported formats are JPEG, PNG and WebP, up to 40 megapixels and 16,384 pixels per side.</p><p>Select a side and choose Remove Background. Compare the result against the original. Zoom in and drag to inspect the rim. Switch preview colours to check for halos.</p><p>Save each side separately as a transparent PNG. Where supported, Save As starts in the source folder. Otherwise check your browser’s downloads.</p><p>Images are processed within your browser using IMG.LY. Closing this page clears the session.</p><form method="dialog"><button>Close</button></form></dialog></body></html>
+<dialog><h2>How It Works</h2><p>Choose the obverse, reverse or both. Use an image of a single loose coin against a contrasting background. Coins in slabs or capsules are currently unsupported. Keep the entire rim in focus.</p><p>Supported formats are JPEG, PNG and WebP, up to 40 megapixels and 16,384 pixels per side.</p><p>Select a side and choose Remove Background. Compare the result against the original. Zoom in and drag to inspect the rim. Switch preview colours to check for halos.</p><p>Save each side separately as a transparent PNG. Where supported, Save As starts in the source folder. Otherwise check your browser’s downloads.</p><p>Images are processed within your browser using IMG.LY. Closing this page clears the session.</p><form method="dialog"><button>Close</button></form></dialog><dialog id="analytics-dialog" aria-labelledby="analytics-title"><h2 id="analytics-title">Your Privacy Choices</h2><p id="analytics-choice"></p><p>Optional Google Analytics helps us understand visits and tool use across NumisDesigner and NumisMask. No coin images, filenames or account details are sent. Your choice applies to both tools in this environment and can be changed at any time.</p><p><a href="/privacy.html" target="_blank" rel="noopener noreferrer">Privacy Notice</a> · <a href="/cookie-policy.html" target="_blank" rel="noopener noreferrer">Cookie Policy</a></p><div class="row"><button id="reject-analytics" type="button">Reject Analytics</button><button id="accept-analytics" type="button">Accept Analytics</button><button id="close-analytics" type="button">Close</button></div></dialog></body></html>

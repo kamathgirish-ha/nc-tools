@@ -12,6 +12,11 @@ const build=commit.slice(0,12);
 if(packaged&&!buildInfo.preview&&!['staging','production'].includes(process.env.NUMISMASK_ENV))throw Error('Release package requires NUMISMASK_ENV=staging or production');
 const environment=process.env.NUMISMASK_ENV==='staging'?'staging':process.env.NUMISMASK_ENV==='production'?'production':'dev';
 if(buildInfo?.preview&&environment!=='dev')throw Error('Preview package must not be deployed');
+const id=process.env.NUMISMASK_GA_MEASUREMENT_ID||'';
+const measurementId=process.env.NUMISMASK_ANALYTICS_ENABLED==='true'&&environment!=='dev'&&/^G-[A-Z0-9]{6,20}$/.test(id)&&
+ (environment==='staging'?id==='G-CZ66DY0L4Y':id!=='G-CZ66DY0L4Y')?id:'';
+const appCsp="default-src 'self'; img-src 'self' blob: data:; script-src 'self' blob: 'unsafe-eval' 'sha256-YNIbINzjZhRD9qSLBfYG+AV5lEivxBLKa0BkXj5ioco='; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'";
+const analyticsCsp="default-src 'none'; script-src 'self' https://www.googletagmanager.com; img-src https://www.googletagmanager.com https://*.google-analytics.com; connect-src https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; frame-ancestors 'self'; base-uri 'none'; form-action 'none'";
 const types={'.ttf':'font/ttf','.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.svg':'image/svg+xml','.png':'image/png','.txt':'text/plain','.md':'text/plain','.json':'application/json','.map':'application/json'};
 export async function respond(req){
  if(req.method==='GET'&&req.url==='/health')return {status:200,headers:{'Content-Type':'application/json','Cache-Control':'no-store'},body:JSON.stringify({status:'ok',commit,build,environment})};
@@ -19,8 +24,8 @@ export async function respond(req){
  if(req.method!=='GET'||!/^\/(vendor\/)?[\w.-]+$/.test(path)||path.includes('..'))return {status:404};
  try{
  const data=await readFile(new URL('./public'+path,import.meta.url));
- return {status:200,headers:{'Content-Type':types[extname(path)]||'application/octet-stream','Cache-Control':'no-store','Content-Security-Policy':"default-src 'self'; img-src 'self' blob: data:; script-src 'self' blob: 'unsafe-eval' 'sha256-YNIbINzjZhRD9qSLBfYG+AV5lEivxBLKa0BkXj5ioco='; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'"},
- body:['/index.html','/licences.html'].includes(path)?data.toString().replaceAll('@BUILD@',build).replaceAll('@COMMIT@',commit).replaceAll('@DEPLOYMENT@',environment==='dev'?'Dev':environment==='staging'?'Staging':'Production'):data};
+ return {status:200,headers:{'Content-Type':types[extname(path)]||'application/octet-stream','Cache-Control':'no-store','Referrer-Policy':'no-referrer','Content-Security-Policy':path==='/analytics-frame.html'&&measurementId?analyticsCsp:appCsp},
+ body:['/index.html','/licences.html','/analytics-frame.html'].includes(path)?data.toString().replaceAll('@BUILD@',build).replaceAll('@COMMIT@',commit).replaceAll('@DEPLOYMENT@',environment==='dev'?'Dev':environment==='staging'?'Staging':'Production').replaceAll('@ENV@',environment).replaceAll('@GA_ID@',measurementId):data};
  }catch{return {status:404}}
 }
 export const server=createServer(async(req,res)=>{
