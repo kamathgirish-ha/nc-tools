@@ -50,7 +50,7 @@ const assert=require('node:assert/strict');
   assert.match(duration,/Completed in [0-9]+[.][0-9] s/);
   console.log(duration);
   if(side==='obverse'){
-   assert(await page.locator('footer a').evaluateAll(links=>links.length===3&&links.every(a=>a.target==='_blank'&&a.relList.contains('noopener'))));
+   assert(await page.locator('footer a').evaluateAll(links=>links.length===4&&links.every(a=>a.target==='_blank'&&a.relList.contains('noopener'))));
    const [popup]=await Promise.all([page.waitForEvent('popup',{timeout:5000}),click('a[href="/LICENSE.txt"]')]);
    await popup.close();
    assert.equal(await page.textContent('#duration'),duration);

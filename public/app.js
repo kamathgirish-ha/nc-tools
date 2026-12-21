@@ -1,3 +1,4 @@
+import {checkSize,prepareHeif} from './heif.js';
 const $=id=>document.getElementById(id);
 const sides=['Obverse','Reverse'];
 const photos=[{},{}];
@@ -52,12 +53,18 @@ function render(){
 }
 function discard(p){for(const url of [p.url,p.output])if(url)URL.revokeObjectURL(url)}
 async function setPhoto(i,file,handle){
- if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Choose a JPEG, PNG or WebP photograph.');
+ const name=file.name;
+ if(/^image\/hei[cf]$/i.test(file.type)||/\.hei[cf]$/i.test(name)){
+  $('status').textContent='Opening HEIC/HEIF photo on this device...';
+  file=await prepareHeif(file);
+ }else if(!['image/jpeg','image/png','image/webp'].includes(file.type)){
+  throw Error('Choose a JPEG, PNG, WebP, HEIC or HEIF photograph.');
+ }
  const image=await createImageBitmap(file);
  const {width,height}=image;image.close();
- if(width*height>40000000||Math.max(width,height)>16384)throw Error('This Dev build supports up to 40 MP and 16,384 px per edge. Try a smaller copy.');
+ checkSize(width,height);
  discard(photos[i]);
- photos[i]={file,name:file.name,handle,url:URL.createObjectURL(file),width,height,
+ photos[i]={file,name,handle,url:URL.createObjectURL(file),width,height,
  message:Math.min(width,height)<990?'This photo may look soft on a 4K canvas. You can still continue.':''};
  select(i);
 }
@@ -76,7 +83,7 @@ function choose(i){
  select(i);
  if(!window.showOpenFilePicker){$('file').value='';$('file').click();return}
  task(i,async()=>{
-  const [handle]=await showOpenFilePicker({types:[{description:'Photographs',accept:{'image/jpeg':['.jpg','.jpeg'],'image/png':['.png'],'image/webp':['.webp']}}]});
+  const [handle]=await showOpenFilePicker({types:[{description:'Photographs',accept:{'image/jpeg':['.jpg','.jpeg'],'image/png':['.png'],'image/webp':['.webp'],'image/heic':['.heic'],'image/heif':['.heif']}}]});
   await setPhoto(i,await handle.getFile(),handle);
  });
 }

@@ -6,8 +6,8 @@
 <main class="wrap"><div class="row heading"><h1>Coin background remover</h1><button id="reset">New session</button></div>
 <div class="workspace">
 <aside><h2>Coin photos</h2><div id="sides"></div>
-<input type="file" hidden id="file" accept="image/jpeg,image/png,image/webp">
-<p>JPEG, PNG or WebP. Choose one coin side per photo.</p><button id="sample">Try sample photos</button>
+<input type="file" hidden id="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif">
+<p>JPEG, PNG, WebP, HEIC or HEIF. Choose one coin side per photo.</p><button id="sample">Try sample photos</button>
 <p class="privacy">Photos stay in your browser.</p></aside>
 <section><div class="row toolbar"><h2 id="title">Obverse</h2><div class="group"><button id="compare">Compare</button><button id="result">Result</button></div></div>
 <div class="row actions"><button id="remove" class="gold">Remove background</button><button id="save">Save PNG</button></div>
@@ -18,5 +18,5 @@
 <div id="swatches" class="row" hidden><span>Preview</span><button class="grid" aria-label="Checkerboard"></button><button class="white" aria-label="White"></button><button class="black" aria-label="Black"></button></div></div>
 
 </section></div></main>
-<footer class="wrap row"><span>Dev · @BUILD@</span><a target="_blank" rel="noopener noreferrer" href="https://github.com/kamathgirish-ha/nc-tools">Repository</a><a target="_blank" rel="noopener noreferrer" href="/LICENSE.txt">AGPL v3</a><a target="_blank" rel="noopener noreferrer" href="/vendor/ThirdPartyLicenses.json">IMG.LY notices</a></footer>
+<footer class="wrap row"><span>Dev · @BUILD@</span><a target="_blank" rel="noopener noreferrer" href="https://github.com/kamathgirish-ha/nc-tools">Repository</a><a target="_blank" rel="noopener noreferrer" href="/LICENSE.txt">AGPL v3</a><a target="_blank" rel="noopener noreferrer" href="/vendor/ThirdPartyLicenses.json">IMG.LY notices</a><a href="/heif-notices.txt" target="_blank" rel="noopener noreferrer">HEIF notices</a></footer>
 <dialog><h2>How it works</h2><p>Choose the obverse, reverse or both. Use a contrasting background and keep the entire rim in focus.</p><p>Select a side and choose Remove background. Compare the result against the original. Zoom in and drag to inspect the rim. Switch preview colours to check for halos.</p><p>Save each side separately as a transparent PNG. Where supported, Save As starts in the source folder. Otherwise check your browser’s downloads.</p><p>Processing uses IMG.LY on your device. Closing this page clears the session.</p><form method="dialog"><button>Close</button></form></dialog></body></html>

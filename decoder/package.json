@@ -1,0 +1,5 @@
+{
+  "name": "nc-tools-heif",
+  "private": true,
+  "dependencies": { "libheif-js": "1.23.7" }
+}
