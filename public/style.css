@@ -1,9 +1,10 @@
+@font-face{font-family:'Yatra One';src:url('/yatra-one-regular.ttf') format('truetype');font-weight:400;font-display:swap}
 *{box-sizing:border-box} [hidden]{display:none!important}
-:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#131414;color:#f4ecdc;--gold:#e5c781;--line:#393a37}
+:root{color-scheme:dark;font:16px/1.4 Arial,sans-serif;background:#131414;color:#f4ecdc;--gold:#e5c781;--line:#393a37}
 body,h1,h2,p{margin:0}.wrap{width:min(1440px,94%);margin:auto}.row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 header{background:#0b0b0b;border-bottom:1px solid var(--line)}header .wrap{min-height:76px}header img{width:clamp(158px,19vw,248px)}.tag{border-left:1px solid #665737;padding-left:15px;color:var(--gold);font-size:17px}
-#help,#reset,.group,#swatches{margin-left:auto}.heading{padding:24px 0}h1{font:normal clamp(25px,2.3vw,36px) Georgia,serif}h2{font-size:18px;font-weight:600}
-button{font:inherit;font-size:14px;font-weight:700;background:var(--gold);color:#181610;border:1px solid transparent;border-radius:7px;padding:10px 16px;cursor:pointer;min-height:42px}
+#help,#reset,.group,#swatches{margin-left:auto}.heading{padding:24px 0}h1{font:400 clamp(1.8rem,3.2vw,2.4rem)/1.15 'Yatra One',Arial,sans-serif}h2{font-size:1.2rem;font-weight:700}
+button{font:inherit;font-size:1rem;font-weight:700;background:var(--gold);color:#181610;border:1px solid transparent;border-radius:7px;padding:10px 16px;cursor:pointer;min-height:42px}
 button.pick:hover:enabled,button.pick[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:#342e21}button:focus-visible,a:focus-visible{outline:3px solid #ffe09b;outline-offset:3px}
 button:disabled{opacity:.46;cursor:default}.gold,.gold:hover:enabled{background:var(--gold);color:#15130c;border-color:transparent}.gold:hover:enabled{background:#f5d880}
 .workspace{display:grid;grid-template-columns:240px minmax(0,1fr);gap:18px}aside,section,dialog{background:#1c1d1c;border:1px solid var(--line);border-radius:12px;padding:20px;min-width:0}
@@ -25,6 +26,6 @@ progress{display:block;width:100%;height:10px;accent-color:var(--gold);margin-bo
 progress[hidden]{display:none}
 .actions{border-top:1px solid var(--line);padding-top:16px;justify-content:flex-end}.actions button{padding:11px 22px}
 footer{padding:22px 0}footer span{margin-right:auto}a{color:#d6c598}dialog{max-width:min(460px,92%)}dialog p{margin:15px 0}dialog::backdrop{background:#000a}
-@media(max-width:800px){.workspace{grid-template-columns:1fr}#sides{grid-template-columns:repeat(2,minmax(0,1fr))}aside,section{padding:13px;gap:12px}.heading{padding:16px 0}aside{display:grid;grid-template-columns:1fr auto}aside h2,#sides,aside p{grid-column:1/-1}.privacy{border:0;padding:0;grid-column:2;align-self:center;margin:0}.pane{min-height:clamp(210px,40vw,360px)}button{padding:8px 10px}.row{gap:8px}.actions button{padding:10px}.tag{display:none}#swatches{gap:9px}#swatches span{display:none}.group button{padding:7px 10px}#views{gap:7px}.caption{font-size:12px}footer span{width:100%}.heading h1{flex:1}.pick img,.placeholder{height:82px}}
-@media(max-width:380px){.toolbar h2{font-size:15px}.group button{padding:6px}.actions button{font-size:13px}}
+@media(max-width:800px){.workspace{grid-template-columns:1fr}#sides{grid-template-columns:repeat(2,minmax(0,1fr))}aside,section{padding:13px;gap:12px}.heading{padding:16px 0}aside{display:grid;grid-template-columns:1fr auto}aside h2,#sides,aside p{grid-column:1/-1}.privacy{border:0;padding:0;grid-column:2;align-self:center;margin:0}.pane{min-height:clamp(210px,40vw,360px)}button{padding:8px 10px}.row{gap:8px}.actions button{padding:10px}.tag{display:none}#swatches{gap:9px}#swatches span{display:none}.group button{padding:7px 10px}#views{gap:7px}.caption{font-size:12px}footer span{width:100%}.heading h1{flex:1;min-width:0}#help,.load,#reset,.group button,#sample{font-size:.88rem}.pick img,.placeholder{height:82px}}
+@media(max-width:380px){.heading h1{flex-basis:100%}.load{padding-inline:3px;font-size:.8rem}.toolbar h2{font-size:15px}.group button{padding:6px}.actions button{font-size:13px}}
 .actions{border:0;padding:0;justify-content:flex-start}.toolbar{border-bottom:1px solid var(--line);padding-bottom:12px} @media(min-width:801px){.pick img,.placeholder{height:clamp(70px,11vh,128px)}aside{gap:12px}.heading{padding:16px 0}.pane{min-height:clamp(280px,43vh,580px)}}

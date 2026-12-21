@@ -23,6 +23,13 @@ const assert=require('node:assert/strict');
   }
   return [assessMask(5,1000,false),assessMask(990,1000,false),assessMask(500,1000,true)].every(Boolean)&&!assessMask(500,1000,false);
  }));
+ assert.equal(await page.textContent('h1'),'Coin Background Remover');
+ assert(await page.evaluate(async()=>{
+  const title=getComputedStyle(document.querySelector('h1'));
+  const fonts=await document.fonts.load('32px "Yatra One"');
+  return fonts.length===1 && fonts[0].status==='loaded' && title.fontFamily.includes('Yatra One')
+   && getComputedStyle(document.querySelector('#remove')).fontFamily.startsWith('Arial');
+ }));
  await click('#sample');
  await page.waitForSelector('#original img:visible');
  await page.screenshot({path:'test-results/before.jpg'});

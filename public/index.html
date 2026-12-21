@@ -1,22 +1,22 @@
 <!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Coin background remover · NumisCanvas</title><link rel="stylesheet" href="/style.css"><link rel="icon" href="data:,">
+<title>Coin Background Remover · NumisCanvas</title><link rel="stylesheet" href="/style.css"><link rel="icon" href="data:,">
 <script type="importmap">{"imports":{"onnxruntime-web":"/vendor/ort.mjs"}}</script><script type="module" src="/app.js"></script></head>
-<body><header><div class="wrap row"><img src="/brand.svg" alt="NumisCanvas"><span class="tag">Tools</span><button id="help">How it works</button></div></header>
-<main class="wrap"><div class="row heading"><h1>Coin background remover</h1><button id="reset">New session</button></div>
+<body><header><div class="wrap row"><img src="/brand.svg" alt="NumisCanvas"><span class="tag">Tools</span><button id="help">How It Works</button></div></header>
+<main class="wrap"><div class="row heading"><h1>Coin Background Remover</h1><button id="reset">New Session</button></div>
 <div class="workspace">
-<aside><h2>Coin photos</h2><div id="sides"></div>
+<aside><h2>Coin Photos</h2><div id="sides"></div>
 <input type="file" hidden id="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif">
-<p>JPEG, PNG, WebP, HEIC or HEIF. Choose one coin side per photo.</p><button id="sample">Try sample photos</button>
+<p>JPEG, PNG, WebP, HEIC or HEIF. Choose one coin side per photo.</p><button id="sample">Try Sample Photos</button>
 <p class="privacy">Photos stay in your browser.</p></aside>
 <section><div class="row toolbar"><h2 id="title">Obverse</h2><div class="group"><button id="compare">Compare</button><button id="result">Result</button></div></div>
-<div class="row actions"><button id="remove" class="gold">Remove background</button><button id="save">Save PNG</button></div>
+<div class="row actions"><button id="remove" class="gold">Remove Background</button><button id="save">Save PNG</button></div>
 <div id="feedback" role="status"><progress hidden aria-label="Removing background"></progress><span id="status"></span> <span id="duration"></span></div>
-<div id="views"><div id="original"><div class="pane"><img alt="Original photograph" hidden><button id="empty">＋ Choose a photo</button></div><div class="caption">Original <span id="dims"></span></div></div>
-<div id="cutout" hidden><div class="pane grid"><img alt="Transparent result" hidden></div><div class="caption">Background removed</div></div></div>
+<div id="views"><div id="original"><div class="pane"><img alt="Original photograph" hidden><button id="empty">＋ Choose a Photo</button></div><div class="caption">Original <span id="dims"></span></div></div>
+<div id="cutout" hidden><div class="pane grid"><img alt="Transparent result" hidden></div><div class="caption">Background Removed</div></div></div>
 <div class="row tools"><div class="group"><button id="minus" aria-label="Zoom out">−</button><button id="zoom" aria-label="Reset zoom">100%</button><button id="plus" aria-label="Zoom in">+</button></div>
 <div id="swatches" class="row" hidden><span>Preview</span><button class="grid" aria-label="Checkerboard"></button><button class="white" aria-label="White"></button><button class="black" aria-label="Black"></button></div></div>
 
 </section></div></main>
-<footer class="wrap row"><span>Dev · @BUILD@</span><a target="_blank" rel="noopener noreferrer" href="https://github.com/kamathgirish-ha/nc-tools">Repository</a><a target="_blank" rel="noopener noreferrer" href="/LICENSE.txt">AGPL v3</a><a target="_blank" rel="noopener noreferrer" href="/vendor/ThirdPartyLicenses.json">IMG.LY notices</a><a href="/heif-notices.txt" target="_blank" rel="noopener noreferrer">HEIF notices</a></footer>
-<dialog><h2>How it works</h2><p>Choose the obverse, reverse or both. Use a contrasting background and keep the entire rim in focus.</p><p>Select a side and choose Remove background. Compare the result against the original. Zoom in and drag to inspect the rim. Switch preview colours to check for halos.</p><p>Save each side separately as a transparent PNG. Where supported, Save As starts in the source folder. Otherwise check your browser’s downloads.</p><p>Processing uses IMG.LY on your device. Closing this page clears the session.</p><form method="dialog"><button>Close</button></form></dialog></body></html>
+<footer class="wrap row"><span>Dev · @BUILD@</span><a target="_blank" rel="noopener noreferrer" href="https://github.com/kamathgirish-ha/nc-tools">Repository</a><a target="_blank" rel="noopener noreferrer" href="/LICENSE.txt">AGPL v3</a><a target="_blank" rel="noopener noreferrer" href="/vendor/ThirdPartyLicenses.json">IMG.LY Notices</a><a href="/heif-notices.txt" target="_blank" rel="noopener noreferrer">HEIF Notices</a></footer>
+<dialog><h2>How It Works</h2><p>Choose the obverse, reverse or both. Use a contrasting background and keep the entire rim in focus.</p><p>Select a side and choose Remove Background. Compare the result against the original. Zoom in and drag to inspect the rim. Switch preview colours to check for halos.</p><p>Save each side separately as a transparent PNG. Where supported, Save As starts in the source folder. Otherwise check your browser’s downloads.</p><p>Processing uses IMG.LY on your device. Closing this page clears the session.</p><form method="dialog"><button>Close</button></form></dialog></body></html>

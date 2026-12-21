@@ -24,7 +24,7 @@ function render(){
   if(item.url)img.src=item.url;else img.removeAttribute('src');
   card.querySelector('.filename').textContent=item.name||'';
   const b=card.querySelector('.load');
-  b.textContent=(item.url?'Replace ':'Choose ')+sides[i].toLowerCase();
+  b.textContent=(item.url?'Replace ':'Choose ')+sides[i];
   b.disabled=busy;
  });
  $('title').textContent=sides[current];
@@ -43,7 +43,7 @@ function render(){
   $(id).setAttribute('aria-pressed',mode===id);
  }
  $('remove').disabled=busy||!p.url||!!p.output;
- $('remove').textContent=p.processing?'Processing…':p.output?'Background removed':'Remove background';
+ $('remove').textContent=p.processing?'Processing…':p.output?'Background Removed':'Remove Background';
  $('save').disabled=busy||!p.output;
  $('sample').disabled=$('reset').disabled=busy;
  $('status').textContent=[p.warning,p.message].filter(Boolean).join(' ');
