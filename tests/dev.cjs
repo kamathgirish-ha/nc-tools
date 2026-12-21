@@ -16,6 +16,13 @@ const assert=require('node:assert/strict');
  await page.goto(origin);
  assert.match(await page.locator('footer span').textContent(),/[0-9a-f]{12}/);
  const click=s=>page.locator(s).click({timeout:4000});
+ assert(await page.evaluate(async()=>{
+  const {assessMask}=await import('/mask.js');
+  for(const kept of [0,1000]){
+   try{assessMask(kept,1000,false);return false}catch(e){if(e.message!=='No clear mask')throw e}
+  }
+  return [assessMask(5,1000,false),assessMask(990,1000,false),assessMask(500,1000,true)].every(Boolean)&&!assessMask(500,1000,false);
+ }));
  await click('#sample');
  await page.waitForSelector('#original img:visible');
  await page.screenshot({path:'test-results/before.jpg'});
@@ -36,7 +43,18 @@ const assert=require('node:assert/strict');
    await page.waitForFunction(()=>document.querySelector('.side:nth-child(2) .filename').textContent==='coin.R.png');
   }
   await click('#remove');
+  assert(await page.locator('progress').isVisible());
   await page.waitForFunction(()=>!document.querySelector('#save').disabled||document.querySelector('#status').textContent.includes('failed'),null,{timeout:120000});
+  assert(await page.locator('progress').isHidden());
+  const duration=await page.textContent('#duration');
+  assert.match(duration,/Completed in [0-9]+[.][0-9] s/);
+  console.log(duration);
+  if(side==='obverse'){
+   assert(await page.locator('footer a').evaluateAll(links=>links.length===3&&links.every(a=>a.target==='_blank'&&a.relList.contains('noopener'))));
+   const [popup]=await Promise.all([page.waitForEvent('popup',{timeout:5000}),click('a[href="/LICENSE.txt"]')]);
+   await popup.close();
+   assert.equal(await page.textContent('#duration'),duration);
+  }
   console.log(side,await page.locator('#status').textContent());
   assert(await page.locator('#save').isEnabled());
   await page.locator('#cutout img').evaluate(img=>img.decode());

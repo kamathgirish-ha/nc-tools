@@ -23,6 +23,12 @@ The browser test starts its own loopback server and uses real CPU inference on b
 - Photos remain in the browser. Local assets include the model and runtime. The loopback server permits dynamic JavaScript evaluation for IMG.LY's ndarray dependency. Review this policy before hosting.
 - See LICENSE and the generated vendor notices. Before distribution review model, runtime and brand permissions and provide matching source for the deployed build.
 
+## CCAS-58 review checks
+
+On db3300a99622, load the samples, open the AGPL link and go back. Chromium returns to an empty session. The regression test opens the licence in a new tab after processing and checks the original result can still be saved.
+
+Processing time includes first-use model loading and PNG encoding. The activity bar shows work in progress without estimating a percentage. The mask check counts pixels with alpha at least 128. Empty or full masks fail. Coverage under 1%, over 98%, or a foreground pixel on an edge prompts review. These thresholds are provisional. Always inspect details such as rims, shadows and lighting equipment.
+
 ## Card layout impact
 
 CCAS-58 runs independently of Designer. It changes no card fields, positions, icons, visibility controls or export formats.

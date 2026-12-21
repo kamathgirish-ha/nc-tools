@@ -15,6 +15,7 @@ function select(i){current=i;mode='compare';resetZoom();render()}
 function render(){
  const p=photos[current];
  cards.forEach((card,i)=>{
+  card.querySelector('.pick').disabled=busy;
   const item=photos[i], img=card.querySelector('img');
   card.querySelector('.pick').setAttribute('aria-pressed',i===current);
   card.querySelector('.placeholder').hidden=!!item.url;
@@ -44,7 +45,9 @@ function render(){
  $('remove').textContent=p.processing?'Processing…':p.output?'Background removed':'Remove background';
  $('save').disabled=busy||!p.output;
  $('sample').disabled=$('reset').disabled=busy;
- $('status').textContent=p.message||'';
+ $('status').textContent=[p.warning,p.message].filter(Boolean).join(' ');
+ document.querySelector('progress').hidden=!p.processing;
+ $('duration').textContent=p.duration||'';
  transform();
 }
 function discard(p){for(const url of [p.url,p.output])if(url)URL.revokeObjectURL(url)}
@@ -107,15 +110,20 @@ $('reset').onclick=()=>{
 $('remove').onclick=()=>{
  const i=current,p=photos[i];
  task(i,async()=>{
-  p.processing=true;p.message='Preparing the mask on this device…';render();
+  const start=performance.now();
+  p.processing=true;p.duration='';p.message='Preparing photo...';render();
+  const stage=message=>{p.message=message;$('status').textContent=message};
   try{
    const {isolate}=await import('./mask.js');
-   const result=await isolate(p);
+   const result=await isolate(p,stage);
    p.output=URL.createObjectURL(result.blob);
-   p.message=result.message;
+   p.warning=result.warning;p.message=result.message;
    if(current===i){mode='compare';resetZoom()}
   }catch(e){console.error(e);p.message='Background removal failed. Try a smaller, well-lit photo on a contrasting surface.'}
-  finally{p.processing=false}
+  finally{
+   p.processing=false;
+   p.duration=(p.output?'Completed in ':'Stopped after ')+((performance.now()-start)/1000).toFixed(1)+' s.';
+  }
  });
 };
 $('save').onclick=()=>{
