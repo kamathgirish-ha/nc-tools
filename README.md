@@ -37,3 +37,7 @@ Processing time includes first-use model loading and PNG encoding. The activity 
 ## Card layout impact
 
 CCAS-58 runs independently of Designer. It changes no card fields, positions, icons, visibility controls or export formats.
+
+## Licensing release gate
+
+See [licensing/README.md](licensing/README.md) for verified upstream notices and unresolved distribution checks. The Open Source Licences page is accessible without authentication and displays the exact commit. Do not publish a build until that commit and its corresponding source are available, the build inputs are reproducible and the licensing gate is satisfied. Local development commits may not yet be on GitHub.

@@ -81,7 +81,7 @@ function setMenu(open,restoreFocus=false){
 }
 $('menu-toggle').onclick=()=>setMenu($('tools-menu').hidden);
 $('tools-menu').addEventListener('click',event=>{
- if(event.target.closest('button:not(:disabled)'))setMenu(false,true);
+ if(event.target.closest('button:not(:disabled), a[href]'))setMenu(false,true);
 },true);
 document.addEventListener('pointerdown',event=>{
  if(!$('tools-menu').hidden&&!event.target.closest('.menu-shell'))setMenu(false);

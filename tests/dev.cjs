@@ -74,6 +74,18 @@ const assert=require('node:assert/strict');
    const [popup]=await Promise.all([page.waitForEvent('popup',{timeout:5000}),click('a[href="/LICENSE.txt"]')]);
    await popup.close();
    assert.equal(await page.textContent('#duration'),duration);
+   const commit=require('node:child_process').execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+   assert.equal(await page.locator('footer a').first().getAttribute('href'),'https://github.com/kamathgirish-ha/nc-tools/tree/'+commit);
+   await click('#menu-toggle');
+   const [licences]=await Promise.all([page.waitForEvent('popup',{timeout:5000}),click('#tools-menu a[href="/licences.html"]')]);
+   await licences.waitForLoadState();
+   assert.equal(await licences.locator('a[href*="/tree/"]').getAttribute('href'),'https://github.com/kamathgirish-ha/nc-tools/tree/'+commit);
+   for(const path of await licences.locator('a[href^="/"]').evaluateAll(links=>links.map(a=>a.getAttribute('href')))){
+    assert.equal((await licences.request.get(origin+path)).status(),200,path);
+   }
+   await licences.close();
+   assert.equal(await page.textContent('#duration'),duration);
+   assert(await page.locator('#save').isEnabled());
    const stages=await page.evaluate(()=>window.stages);
    assert(stages.includes('Loading the background removal engine…'));
    assert(stages.includes('Removing the background from your image…'));

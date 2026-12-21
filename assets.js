@@ -1,4 +1,4 @@
-import {mkdirSync,copyFileSync,readFileSync,writeFileSync} from 'node:fs';
+import {mkdirSync,copyFileSync,readFileSync,writeFileSync,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {join} from 'node:path';
 const root=process.argv[2], brand=process.argv[3];
@@ -12,6 +12,10 @@ for(const [path,version] of [[sdk,'1.7.0'],[ort,'1.21.0']]){
 }
 for(const [from,to] of [['dist/index.mjs','imgly.mjs'],['LICENSE.md','LICENSE.md'],['ThirdPartyLicenses.json','ThirdPartyLicenses.json']]) copyFileSync(join(sdk,from),dest+to);
 copyFileSync(join(ort,'dist/ort.min.mjs'),dest+'ort.mjs');
+// Preserve the source maps with their embedded original sources.
+copyFileSync(join(sdk,'dist/index.mjs.map'),dest+'index.mjs.map');
+copyFileSync(join(ort,'dist/ort.min.mjs.map'),dest+'ort.min.mjs.map');
+for(const name of readdirSync('licensing').filter(name=>name.endsWith('.txt'))) copyFileSync(join('licensing',name),dest+name);
 const resources=JSON.parse(readFileSync(join(root,'resources.json')));
 const manifest={};
 for(const key of ['/models/isnet_fp16','/onnxruntime-web/ort-wasm-simd-threaded.wasm','/onnxruntime-web/ort-wasm-simd-threaded.mjs']){

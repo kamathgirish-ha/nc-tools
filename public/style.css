@@ -18,6 +18,8 @@ main{padding-block:12px 0}
 .hamburger{position:relative;width:22px;height:2px;background:currentColor;box-shadow:0 -7px currentColor,0 7px currentColor}
 #tools-menu{position:absolute;z-index:5;inset-block-start:calc(100% + 8px);inset-inline-end:0;width:min(14rem,calc(100vw - 24px));display:grid;gap:4px;padding:6px;background:#1c1d1c;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 20px #0009}
 #tools-menu button{background:transparent;color:#f1efea;text-align:left;min-height:44px;padding:10px 12px}
+#tools-menu a{display:flex;align-items:center;min-height:44px;padding:10px 12px;color:#f1efea;font-weight:700;text-decoration:none;border-radius:7px}
+#tools-menu a:hover{background:var(--gold);color:#181610}
 #tools-menu button:not(:disabled):hover{background:#e5c781;color:#181610}
 .workspace.images-hidden{grid-template-columns:minmax(0,1fr);grid-template-rows:1fr}
 
