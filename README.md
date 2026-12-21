@@ -6,10 +6,12 @@ Remove the background from one obverse or reverse image at a time. Compare the r
 
 Use Node.js 24.23 or later and Git. In a prepared checkout run `node server.js` and open http://127.0.0.1:3003/. Set PORT to change the port. Restart after a commit to refresh the footer build ID.
 
-For a fresh checkout run `npm install` and `npx playwright install chromium`. Extract the [IMG.LY 1.7.0 resource package](https://staticimgly.com/@imgly/background-removal-data/1.7.0/package.tgz) locally. Supply the directory containing resources.json and its chunks. The second directory must contain numiscanvas-logo.svg, numiscanvas-dummy-obverse-1200px.png and numiscanvas-dummy-reverse-1200px.png. Use authorised local assets or your own substitutes. These files are excluded from Git. The sample loader places the transparent card artwork on white in memory so the demo can remove a background.
+For a fresh checkout, install the locked test dependencies and download the version-pinned browser assets. The asset script verifies both npm archives and the selected resource manifest/chunks against recorded hashes. The product owner approved the three brand/sample assets under `build-inputs/` for this public repository; no private Designer files are needed. The sample loader places the transparent card artwork on white in memory so the demo can remove a background.
 
 ```powershell
-node assets.js C:\resources\package\dist C:\Projects\numiscanvas\public
+npm ci --ignore-scripts
+npx playwright install chromium
+npm run assets
 npm test
 npm run dev
 ```
@@ -41,3 +43,11 @@ CCAS-58 runs independently of Designer. It changes no card fields, positions, ic
 ## Licensing release gate
 
 See [licensing/README.md](licensing/README.md) for verified upstream notices and unresolved distribution checks. The Open Source Licences page is accessible without authentication and displays the exact commit. Do not publish a build until that commit and its corresponding source are available, the build inputs are reproducible and the licensing gate is satisfied. Local development commits may not yet be on GitHub.
+
+## Staging packaging
+
+`npm run package:preview` builds a clean committed tree and verified generated browser assets into `dist/numiscut-preview-<commit>/`. It is a local development package and refuses to start with a Staging or Production environment. Run `node scripts/smoke-package.js` against it. `npm run package:release` refuses to create a distribution archive until all keys in `release-gates.json` have been explicitly approved with recorded evidence. Do not upload previews or the pinned vendor assets to public build artifacts while model redistribution remains unresolved.
+
+GitHub Actions installs the locked test tooling, downloads assets from their pinned upstream locations, runs tests and checks the local preview startup. Only a manual main-branch run with the release-package input can upload a release archive, and the release gate must pass. The hosted archive contains a dependency-free CommonJS `server.js` startup wrapper, the ESM server, exact build metadata, and allowlisted public assets. No Git checkout or NPM installation is needed on Hosting.com.
+
+Once distribution is approved, deploy the exact CI-tested main archive to `/home/magicsol/tools-staging.numiscanvas.com`, preserving the existing host configuration and previous build outside the application directory. Configure protected Staging access before uploading, verify application root and startup file `server.js`, retain the existing Staging environment variables and restart the app. Verify HTTPS redirect, `/health` commit, source/licence links, image processing on desktop/mobile, and analytics disabled/enabled. Do not change Production. Roll back by restoring the previous complete package and restarting. Never replace `.htaccess`, Node virtual environment or host-provided configuration with the application archive.

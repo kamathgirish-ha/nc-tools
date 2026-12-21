@@ -1,0 +1,39 @@
+name: NumisCut build and test
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      release_package:
+        description: Build an approved deployment archive (main only; licensing gates enforced)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      - run: npm run assets
+      - run: npm test
+      - run: npm run package:preview
+      - run: node scripts/smoke-package.js
+      # No binary or screenshot uploads from PRs or unapproved builds.
+      - if: github.event_name == 'workflow_dispatch' && inputs.release_package && github.ref == 'refs/heads/main'
+        run: npm run package:release
+      - if: github.event_name == 'workflow_dispatch' && inputs.release_package && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: numiscut-${{ github.sha }}
+          path: dist/numiscut-release-*.tar.gz
+          if-no-files-found: error
+          retention-days: 7

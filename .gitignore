@@ -7,4 +7,5 @@ public/LICENSE.txt
 *.patch
 *.bundle
 test-results/
+dist/
 public/guide-*.png

@@ -6,13 +6,11 @@
   "scripts": {
     "dev": "node server.js",
     "test": "node tests/dev.cjs && node tests/status.cjs",
-    "assets": "node assets.js"
+    "assets": "node scripts/prepare-assets.js",
+    "package:preview": "node scripts/package-release.js --preview",
+    "package:release": "node scripts/package-release.js --release"
   },
   "devDependencies": {
     "playwright": "1.65.2"
-  },
-  "dependencies": {
-    "@imgly/background-removal": "1.7.0",
-    "onnxruntime-web": "1.21.0"
   }
 }

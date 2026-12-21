@@ -1,0 +1,20 @@
+{
+  "public/LICENSE.txt": "7f8f48e4266aa8fd3033dfaa4bb7f6e83a60c6e099f82d4959b81de90e67cd8f",
+  "public/brand.svg": "9df39d7c3546f64a381524b1822f875f9a6164febd55dc5ab44802e51b692e06",
+  "public/guide-obverse.png": "352c9f90b2f15e7e5cecc4d1a3e9c20d1cb1a23d444e44960af30b321b5e0fa9",
+  "public/guide-reverse.png": "02c3bd2bc1888d93c9f3f70ab12e1afab353a12d04fe0b284b4454d6f0e9097d",
+  "public/vendor/LICENSE.md": "5ffb8eaf206c79f334260d6373dc8deda5235901d14e0c34e9b77e4c82cecb87",
+  "public/vendor/ThirdPartyLicenses.json": "eba4ac100517b843319664012fb7255c182862b99672aa0b7161ae421e804ade",
+  "public/vendor/imgly.mjs": "1bac0a7afd5d6a32bca8032f5e14f292e9b800fee3f2e9931fe79ee70bd9a7fd",
+  "public/vendor/index.mjs.map": "8cdc026f07ed4541813bf101121e643ed0f118bf7ba12a23a90a9d1a84ad4730",
+  "public/vendor/iota-array-LICENSE.txt": "e67aed7df22dc8031e4fcf5338fe91cb33e3817e5c58a99a2a2802eea9069791",
+  "public/vendor/is-buffer-LICENSE.txt": "c7cc929b57080f4b9d0c6cf57669f0463fc5b39906344dfc8d3bc43426b30eac",
+  "public/vendor/lodash-es-LICENSE.txt": "f71e8ed126b46346494aad5486874cd8f0aafe95092ed67d2e3cb6110f939abc",
+  "public/vendor/ndarray-LICENSE.txt": "f149791eb5101f10b1fb88997310f2b054604106c4bf6050e0aee66a5bd35cc7",
+  "public/vendor/onnxruntime-LICENSE.txt": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c",
+  "public/vendor/onnxruntime-ThirdPartyNotices.txt": "8c06e8cff286a4a117b3b246a4c7da68428a144af757823db50e3d6520941ec6",
+  "public/vendor/ort.min.mjs.map": "f50de3daff1aaae0726975bd1bdf09592c39e1899653d3dd4b08a96298e08a3d",
+  "public/vendor/ort.mjs": "f04e7c794f156c0e2b109497456c3abea148f4c8bd234230e94bc2f571716a92",
+  "public/vendor/resources.json": "e10d20ca08fd6c81295f6a29dcf395f6f3ab9bb02905eaa4710276730f0ded19",
+  "public/vendor/zod-LICENSE.txt": "0225e7c0a96845a7477cd44d75d3dc9c999f673454efa84b54e218415055eece"
+}

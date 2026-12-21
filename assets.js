@@ -15,19 +15,21 @@ copyFileSync(join(ort,'dist/ort.min.mjs'),dest+'ort.mjs');
 // Preserve the source maps with their embedded original sources.
 copyFileSync(join(sdk,'dist/index.mjs.map'),dest+'index.mjs.map');
 copyFileSync(join(ort,'dist/ort.min.mjs.map'),dest+'ort.min.mjs.map');
-for(const name of readdirSync('licensing').filter(name=>name.endsWith('.txt'))) copyFileSync(join('licensing',name),dest+name);
+for(const name of readdirSync('licensing').filter(name=>name.endsWith('.txt'))) writeFileSync(dest+name,readFileSync(join('licensing',name),'utf8').replace(/\r\n/g,'\n'));
 const resources=JSON.parse(readFileSync(join(root,'resources.json')));
+const pinned=JSON.parse(readFileSync('build-inputs/resources.json'));
 const manifest={};
 for(const key of ['/models/isnet_fp16','/onnxruntime-web/ort-wasm-simd-threaded.wasm','/onnxruntime-web/ort-wasm-simd-threaded.mjs']){
  const entry=resources[key];
+ if(JSON.stringify(entry)!==JSON.stringify(pinned[key]))throw Error('Unexpected resource manifest entry '+key);
  for(const {name,hash} of entry.chunks){
   const data=readFileSync(join(root,name));
-  if(!/^[a-f0-9]{64}$/.test(name)||createHash('sha256').update(data).digest('hex')!==hash) throw Error('Invalid asset '+name);
+  if(!/^[a-f0-9]{64}$/.test(name)||hash!==name||createHash('sha256').update(data).digest('hex')!==hash) throw Error('Invalid asset '+name);
   writeFileSync(dest+name,data);
  }
  manifest[key]=entry;
 }
 writeFileSync(dest+'resources.json',JSON.stringify(manifest));
-copyFileSync('LICENSE','public/LICENSE.txt');
+writeFileSync('public/LICENSE.txt',readFileSync('LICENSE','utf8').replace(/\r\n/g,'\n'));
 copyFileSync(join(brand,'numiscanvas-logo.svg'),'public/brand.svg');
 for(const side of ['obverse','reverse']) copyFileSync(join(brand,'numiscanvas-dummy-'+side+'-1200px.png'),'public/guide-'+side+'.png');
