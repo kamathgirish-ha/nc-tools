@@ -6,9 +6,7 @@
   "scripts": {
     "dev": "node server.js",
     "test": "node tests/dev.cjs",
-    "assets": "node assets.js",
-    "setup:heif": "npm install --prefix decoder --ignore-scripts --no-audit --no-fund && node decoder/install.mjs",
-    "test:heif": "node tests/heif.cjs"
+    "assets": "node assets.js"
   },
   "devDependencies": {
     "playwright": "1.65.2"

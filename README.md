@@ -1,6 +1,6 @@
 # NumisCanvas Tools
 
-Remove the background from one obverse or reverse photograph at a time. Compare the result and check the rim before saving. JPEG, PNG, WebP and HEIC/HEIF still photo input, transparent PNG output. The browser suggests the source folder when both file pickers are available. Otherwise the browser controls the download location.
+Remove the background from one obverse or reverse photograph at a time. Compare the result and check the rim before saving. JPEG, PNG and WebP input, transparent PNG output. The browser suggests the source folder when both file pickers are available. Otherwise the browser controls the download location.
 
 ## Local development
 
@@ -16,15 +16,10 @@ npm run dev
 
 The browser test starts its own loopback server and uses real CPU inference on both sample photos. It checks dimensions, fully opaque pixel colours, transparency, download naming, simulated file handles, independent replacement, reset and mobile width. Screenshots go to test-results. Check actual OS picker behaviour and representative coin photographs manually.
 
-## HEIC and HEIF in Dev
-
-Run `npm run setup:heif` in this checkout to install the separate libheif-js fallback. Restart the server and reload after setup. No external decoder requests are made by the browser. Native decoding runs first. If unavailable, the local module decodes the primary still or first image. The app uses an in-memory PNG and keeps the original file handle and basename. HDR, metadata and extra frames are not retained.
-
-Run `npm run test:heif` after installing Playwright. This uses simulated data unless HEIF_PHOTO points to a real local file. With that setting the test imports, removes the background and checks the exported name. Inspect the result against the source for orientation, colour and dimensions, particularly for portrait photos.
-
-Before distributing the decoder, verify the installed package, bundled codecs, patent permissions and notices. Provide matching source and build files for the actual libraries and runtime, and keep the decoder replaceable. See public/heif-notices.txt.
-
 ## Dev limitations
+
+HEIC, HEIF and DNG/RAW input are outside the MVP scope. Convert to a supported image format before import.
+
 
 - Up to 40 megapixels and 16,384 pixels per edge. Large photos can exhaust browser memory. The model uses a copy scaled to at most 1,536 pixels per edge. Its mask is applied at the original dimensions. Alpha values from 245 upwards become opaque. Partially transparent edges can undergo colour rounding.
 - The shorter side of the mask bounding box drives advisory warnings below 280 px for Free and 990 px for 4K.

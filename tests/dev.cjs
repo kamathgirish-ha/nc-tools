@@ -57,7 +57,7 @@ const assert=require('node:assert/strict');
   assert.match(duration,/Completed in [0-9]+[.][0-9] s/);
   console.log(duration);
   if(side==='obverse'){
-   assert(await page.locator('footer a').evaluateAll(links=>links.length===4&&links.every(a=>a.target==='_blank'&&a.relList.contains('noopener'))));
+   assert(await page.locator('footer a').evaluateAll(links=>links.length===3&&links.every(a=>a.target==='_blank'&&a.relList.contains('noopener'))));
    const [popup]=await Promise.all([page.waitForEvent('popup',{timeout:5000}),click('a[href="/LICENSE.txt"]')]);
    await popup.close();
    assert.equal(await page.textContent('#duration'),duration);
@@ -113,6 +113,12 @@ const assert=require('node:assert/strict');
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await page.locator('#file').setInputFiles('public/guide-reverse.png');
  await page.waitForFunction(()=>document.querySelector('#save').disabled&&!document.querySelector('#remove').disabled);
+ for(const [name,mimeType] of [['coin.heic','image/heic'],['coin.heif','image/heif'],['coin.dng','image/x-adobe-dng']]){
+  await page.locator('#file').setInputFiles({name,mimeType,buffer:Buffer.from([0])});
+  await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('Choose a JPEG, PNG or WebP image.'));
+  assert(await page.locator('#remove').isEnabled());
+  assert.equal(await page.locator('.side:nth-child(2) .filename').textContent(),'guide-reverse.png');
+ }
  await click('.side:first-child .pick');assert(await page.locator('#save').isEnabled());
  page.on('dialog',dialog=>dialog.accept());await click('#reset');assert(await page.locator('#empty').isVisible());
  assert.deepEqual(unexpected,[]);console.log('PASS');
