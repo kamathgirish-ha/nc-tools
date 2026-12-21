@@ -1,0 +1,9 @@
+node_modules/
+public/vendor/
+public/brand.svg
+public/guide-*.jpg
+public/LICENSE.txt
+*.log
+*.patch
+*.bundle
+test-results/

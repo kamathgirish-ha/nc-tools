@@ -1,0 +1,29 @@
+import {mkdirSync,copyFileSync,readFileSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {join} from 'node:path';
+const root=process.argv[2], brand=process.argv[3];
+if(!root||!brand) throw Error('Supply IMG.LY resource directory and local Designer public directory');
+const dest='public/vendor/';
+mkdirSync(dest,{recursive:true});
+const sdk=process.argv[4]||'node_modules/@imgly/background-removal';
+const ort=process.argv[5]||'node_modules/onnxruntime-web';
+for(const [path,version] of [[sdk,'1.7.0'],[ort,'1.21.0']]){
+ if(JSON.parse(readFileSync(join(path,'package.json'))).version!==version) throw Error('Unexpected package version');
+}
+for(const [from,to] of [['dist/index.mjs','imgly.mjs'],['LICENSE.md','LICENSE.md'],['ThirdPartyLicenses.json','ThirdPartyLicenses.json']]) copyFileSync(join(sdk,from),dest+to);
+copyFileSync(join(ort,'dist/ort.min.mjs'),dest+'ort.mjs');
+const resources=JSON.parse(readFileSync(join(root,'resources.json')));
+const manifest={};
+for(const key of ['/models/isnet_fp16','/onnxruntime-web/ort-wasm-simd-threaded.wasm','/onnxruntime-web/ort-wasm-simd-threaded.mjs']){
+ const entry=resources[key];
+ for(const {name,hash} of entry.chunks){
+  const data=readFileSync(join(root,name));
+  if(!/^[a-f0-9]{64}$/.test(name)||createHash('sha256').update(data).digest('hex')!==hash) throw Error('Invalid asset '+name);
+  writeFileSync(dest+name,data);
+ }
+ manifest[key]=entry;
+}
+writeFileSync(dest+'resources.json',JSON.stringify(manifest));
+copyFileSync('LICENSE','public/LICENSE.txt');
+copyFileSync(join(brand,'numiscanvas-logo.svg'),'public/brand.svg');
+for(const side of ['obverse','reverse']) copyFileSync(join(brand,'guide-'+side+'.jpg'),'public/guide-'+side+'.jpg');

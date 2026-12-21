@@ -1,0 +1,18 @@
+{
+  "name": "nc-tools",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "dev": "node server.js",
+    "test": "node tests/dev.cjs",
+    "assets": "node assets.js"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  },
+  "dependencies": {
+    "@imgly/background-removal": "1.7.0",
+    "onnxruntime-web": "1.21.0"
+  }
+}
