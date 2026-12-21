@@ -68,6 +68,28 @@ function renderFeedback(p){
  document.querySelector('progress').hidden=!p.processing;
  $('feedback').hidden=!p.processing&&!p.message&&!p.duration&&!p.warning;
 }
+function setImagesVisible(visible){
+ $('coin-images').hidden=!visible;
+ document.querySelector('.workspace').classList.toggle('images-hidden',!visible);
+ $('toggle-images').setAttribute('aria-expanded',String(visible));
+ $('toggle-images').textContent=visible?'Hide Coin Images':'Show Coin Images';
+}
+function setMenu(open,restoreFocus=false){
+ $('tools-menu').hidden=!open;
+ $('menu-toggle').setAttribute('aria-expanded',String(open));
+ if(restoreFocus)$('menu-toggle').focus();
+}
+$('menu-toggle').onclick=()=>setMenu($('tools-menu').hidden);
+$('tools-menu').addEventListener('click',event=>{
+ if(event.target.closest('button:not(:disabled)'))setMenu(false,true);
+},true);
+document.addEventListener('pointerdown',event=>{
+ if(!$('tools-menu').hidden&&!event.target.closest('.menu-shell'))setMenu(false);
+});
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&!$('tools-menu').hidden){event.preventDefault();setMenu(false,true)}
+});
+$('toggle-images').onclick=()=>setImagesVisible($('coin-images').hidden);
 function discard(p){for(const url of [p.url,p.output])if(url)URL.revokeObjectURL(url)}
 async function setPhoto(i,file,handle){
  const name=file.name;
@@ -127,7 +149,7 @@ $('sample').onclick=()=>task(current,async()=>{
 },M.sampleFailed);
 $('reset').onclick=()=>{
  if(photos.some(p=>p.url)&&!confirm(M.confirmReset))return;
- photos.forEach(discard);photos.splice(0,2,{},{});$('file').value='';select(0);
+ photos.forEach(discard);photos.splice(0,2,{},{});$('file').value='';setImagesVisible(true);select(0);
 };
 $('remove').onclick=()=>{
  const i=current,p=photos[i];

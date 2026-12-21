@@ -35,7 +35,12 @@ const assert=require('node:assert/strict');
   window.stages=[];
   new MutationObserver(()=>window.stages.push(document.querySelector('#status').textContent)).observe(document.querySelector('#status'),{childList:true,subtree:true});
  });
- await click('#sample');
+ await click('#menu-toggle');
+ assert(await page.locator('#tools-menu').isVisible());
+ await page.keyboard.press('Escape');
+ assert(await page.locator('#tools-menu').isHidden());
+ assert.equal(await page.locator('#menu-toggle').getAttribute('aria-expanded'),'false');
+ await click('#menu-toggle');await click('#sample');
  await page.waitForSelector('#original img:visible');
  await page.screenshot({path:'test-results/before.jpg'});
  for(const side of ['obverse','reverse']){
@@ -128,6 +133,15 @@ const assert=require('node:assert/strict');
    assert(layout.preview>=height*.44,JSON.stringify(layout));
   }
  }
+ await page.setViewportSize({width:1366,height:768});
+ const normalWidth=await page.locator('#views').evaluate(el=>el.clientWidth);
+ await click('#menu-toggle');await click('#toggle-images');
+ assert(await page.locator('#coin-images').isHidden());
+ assert((await page.locator('#views').evaluate(el=>el.clientWidth))>normalWidth);
+ assert(await page.locator('#save').isEnabled());
+ await page.screenshot({path:'test-results/expanded.jpg'});
+ await click('#menu-toggle');await click('#toggle-images');
+ assert(await page.locator('#coin-images').isVisible());
  await page.setViewportSize({width:390,height:844});
  await page.screenshot({path:'test-results/mobile.jpg',fullPage:true});
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
@@ -149,7 +163,7 @@ const assert=require('node:assert/strict');
  assert(await page.locator('#warning-line').isVisible());
  assert(await page.locator('#remove').isEnabled());
  await click('.side:first-child .pick');assert(await page.locator('#save').isEnabled());
- page.on('dialog',dialog=>dialog.accept());await click('#reset');assert(await page.locator('#empty').isVisible());
+ page.on('dialog',dialog=>dialog.accept());await click('#menu-toggle');await click('#reset');assert(await page.locator('#empty').isVisible());
  assert.deepEqual(unexpected,[]);console.log('PASS');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
