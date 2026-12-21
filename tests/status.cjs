@@ -50,7 +50,7 @@ const assert=require('node:assert/strict');
   assert(await p.locator('#save').isEnabled());
   await p.screenshot({path:'test-results/status-error.jpg',fullPage:true});
   await p.click('#menu-toggle');await p.click('#help');
-  assert((await read('dialog')).includes('Coins in slabs or capsules are currently unsupported.'));
+  assert((await read('dialog:not(#analytics-dialog)')).includes('Coins in slabs or capsules are currently unsupported.'));
   console.log('PASS (simulated mask results and import errors)');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

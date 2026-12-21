@@ -1,4 +1,5 @@
 import {messages as M,UserError} from './messages.js';
+import {initAnalytics,track} from './analytics.js';
 function checkSize(width,height){
  if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1)
   throw new UserError(M.dimensions);
@@ -91,7 +92,7 @@ document.addEventListener('keydown',event=>{
 });
 $('toggle-images').onclick=()=>setImagesVisible($('coin-images').hidden);
 function discard(p){for(const url of [p.url,p.output])if(url)URL.revokeObjectURL(url)}
-async function setPhoto(i,file,handle){
+async function setPhoto(i,file,handle,isSample=false){
  const name=file.name;
  if(!['image/jpeg','image/png','image/webp'].includes(file.type)){
   throw new UserError(M.unsupported);
@@ -103,6 +104,7 @@ async function setPhoto(i,file,handle){
  photos[i]={file,name,handle,url:URL.createObjectURL(file),width,height,
  warning:Math.min(width,height)<990?M.initialResolution:''};
  select(i);
+ if(!isSample)track('image_imported',{image_format:file.type.split('/')[1]});
 }
 async function task(i,fn,fallback=M.importFailed){
  if(busy)return;
@@ -143,9 +145,10 @@ $('sample').onclick=()=>task(current,async()=>{
   image.close();
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
   if(!blob)throw new UserError(M.sampleFailed);
-  await setPhoto(sides.indexOf(side),new File([blob],name,{type:'image/png'}));
+  await setPhoto(sides.indexOf(side),new File([blob],name,{type:'image/png'}),undefined,true);
  }
  select(0);
+ track('sample_images_loaded');
 },M.sampleFailed);
 $('reset').onclick=()=>{
  if(photos.some(p=>p.url)&&!confirm(M.confirmReset))return;
@@ -155,6 +158,7 @@ $('remove').onclick=()=>{
  const i=current,p=photos[i];
  task(i,async()=>{
   const start=performance.now();
+  track('background_removal_started');
   p.processing=true;p.duration='';p.warning='';p.kind='info';p.message=M.preparing;render();
   const stage=message=>{p.message=message;renderFeedback(p)};
   try{
@@ -163,8 +167,10 @@ $('remove').onclick=()=>{
    p.output=URL.createObjectURL(result.blob);
    p.warning=[result.warning,result.resolutionWarning].filter(Boolean).join(' ');
    p.kind='success';p.message=M.review;
+   track('background_removal_completed',{elapsed_ms:performance.now()-start});
+   if(p.warning)track('background_removal_warning');
    if(current===i){mode='compare';resetZoom()}
-  }catch(e){console.error(e);p.kind='error';p.message=e instanceof UserError?e.message:M.removalFailed}
+  }catch(e){console.error(e);p.kind='error';p.message=e instanceof UserError?e.message:M.removalFailed;track('background_removal_failed',{elapsed_ms:performance.now()-start})}
   finally{
    p.processing=false;
    p.duration=(p.output?'Background removed in ':'Processing stopped after ')+((performance.now()-start)/1000).toFixed(1)+' seconds.';
@@ -174,7 +180,7 @@ $('remove').onclick=()=>{
 $('save').onclick=()=>{
  const i=current,p=photos[i],name=p.name.replace(/\.[^.]+$/,'')+'_transparent.png';
  if(!window.showSaveFilePicker){
-  const link=document.createElement('a');link.download=name;link.href=p.output;link.click();p.kind='success';p.message=M.download;renderFeedback(p);return;
+  const link=document.createElement('a');link.download=name;link.href=p.output;link.click();p.kind='success';p.message=M.download;renderFeedback(p);track('transparent_image_download_started');return;
  }
  task(i,async()=>{
   const handle=await showSaveFilePicker({suggestedName:name,...(p.handle?{startIn:p.handle}:{}),types:[{description:'Transparent PNG',accept:{'image/png':['.png']}}]});
@@ -182,6 +188,7 @@ $('save').onclick=()=>{
   const stream=await handle.createWritable();
   await stream.write(await (await fetch(p.output)).blob());await stream.close();
   p.kind='success';p.message=M.saved;
+  track('transparent_image_saved');
  },M.saveFailed);
 };
 function transform(){
@@ -213,3 +220,4 @@ for(const button of swatches)button.onclick=()=>{
 swatches[0].click();
 $('help').onclick=()=>document.querySelector('dialog').showModal();
 render();
+initAnalytics();

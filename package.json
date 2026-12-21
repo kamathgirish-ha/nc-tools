@@ -5,7 +5,7 @@
   "license": "AGPL-3.0-only",
   "scripts": {
     "dev": "node server.js",
-    "test": "node tests/dev.cjs && node tests/status.cjs",
+    "test": "node tests/dev.cjs && node tests/status.cjs && node tests/analytics.cjs",
     "assets": "node scripts/prepare-assets.js",
     "package:preview": "node scripts/package-release.js --preview",
     "package:release": "node scripts/package-release.js --release"
