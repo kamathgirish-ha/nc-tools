@@ -1,0 +1,16 @@
+{
+  "name": "nc-tools",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "dev": "node server.js",
+    "test": "node tests/dev.cjs && node tests/status.cjs",
+    "assets": "node scripts/prepare-assets.js",
+    "package:preview": "node scripts/package-release.js --preview",
+    "package:release": "node scripts/package-release.js --release"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}

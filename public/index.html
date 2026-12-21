@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NumisMask · NumisCanvas</title><link rel="stylesheet" href="/style.css"><link rel="icon" href="data:,">
+<script type="importmap">{"imports":{"onnxruntime-web":"/vendor/ort.mjs"}}</script><script type="module" src="/app.js"></script></head>
+<body>
+<header><div class="wrap header-row">
+ <img class="brand-logo" src="/brand.svg" alt="NumisCanvas" width="1752" height="231">
+ <h1>NumisMask</h1>
+ <div class="menu-shell">
+  <button id="menu-toggle" type="button" aria-label="Tools Menu" aria-expanded="false" aria-controls="tools-menu"><span class="hamburger" aria-hidden="true"></span></button>
+  <nav id="tools-menu" aria-label="Tools actions" hidden>
+   <button type="button" id="help">How It Works</button>
+   <button type="button" id="sample">Try Sample Images</button>
+   <button type="button" id="toggle-images" aria-controls="coin-images" aria-expanded="true">Hide Coin Images</button>
+   <button type="button" id="reset">New Session</button>
+   <a href="/licences.html" target="_blank" rel="noopener noreferrer">Open Source Licences</a>
+  </nav>
+ </div>
+</div></header>
+<main class="wrap"><div class="workspace">
+<aside id="coin-images"><h2>Coin Images</h2><div id="sides"></div>
+<input type="file" hidden id="file" accept="image/jpeg,image/png,image/webp">
+<p>JPEG, PNG or WebP. One loose coin side per image. Slabs and capsules are unsupported.</p>
+<p class="privacy">Images are processed in your browser. No uploads during background removal.</p></aside>
+<section><div class="controls"><div class="row toolbar"><h2 id="title">Obverse</h2><div class="group"><button id="compare">Compare</button><button id="result">Result</button></div></div>
+<div class="row actions"><button id="remove" class="gold">Remove Background</button><button id="save">Save PNG</button></div></div>
+<div id="feedback" role="status" hidden><progress hidden aria-label="Processing your image"></progress><div id="status-line" class="message-line" hidden><span id="status-icon" aria-hidden="true"></span><div><span id="duration"></span> <span id="status"></span></div></div><div id="warning-line" class="message-line" data-kind="warning" hidden><span aria-hidden="true">⚠</span><span id="warning-text"></span></div></div>
+<div id="views"><div id="original"><div class="pane"><img alt="Original image" hidden><button id="empty">＋ Choose an Image</button></div><div class="caption">Original <span id="dims"></span></div></div>
+<div id="cutout" hidden><div class="pane grid"><img alt="Transparent result" hidden></div><div class="caption">Background Removed</div></div></div>
+<div class="row tools"><div class="group"><button id="minus" aria-label="Zoom out">−</button><button id="zoom" aria-label="Reset zoom">100%</button><button id="plus" aria-label="Zoom in">+</button></div>
+<div id="swatches" class="row" hidden><span>Preview</span><button class="grid" aria-label="Checkerboard"></button><button class="white" aria-label="White"></button><button class="black" aria-label="Black"></button></div></div>
+
+</section></div></main>
+<footer class="wrap row"><span>@DEPLOYMENT@ · @BUILD@</span><a target="_blank" rel="noopener noreferrer" href="https://github.com/kamathgirish-ha/nc-tools/tree/@COMMIT@">Source Code</a><a target="_blank" rel="noopener noreferrer" href="/LICENSE.txt">AGPL v3</a><a target="_blank" rel="noopener noreferrer" href="/licences.html">Open Source Licences</a></footer>
+<dialog><h2>How It Works</h2><p>Choose the obverse, reverse or both. Use an image of a single loose coin against a contrasting background. Coins in slabs or capsules are currently unsupported. Keep the entire rim in focus.</p><p>Supported formats are JPEG, PNG and WebP, up to 40 megapixels and 16,384 pixels per side.</p><p>Select a side and choose Remove Background. Compare the result against the original. Zoom in and drag to inspect the rim. Switch preview colours to check for halos.</p><p>Save each side separately as a transparent PNG. Where supported, Save As starts in the source folder. Otherwise check your browser’s downloads.</p><p>Images are processed within your browser using IMG.LY. Closing this page clears the session.</p><form method="dialog"><button>Close</button></form></dialog></body></html>
