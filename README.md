@@ -6,7 +6,7 @@ Remove the background from one obverse or reverse photograph at a time. Compare 
 
 Use Node.js 24.23 or later and Git. In a prepared checkout run `node server.js` and open http://127.0.0.1:3003/. Set PORT to change the port. Restart after a commit to refresh the footer build ID.
 
-For a fresh checkout run `npm install` and `npx playwright install chromium`. Extract the [IMG.LY 1.7.0 resource package](https://staticimgly.com/@imgly/background-removal-data/1.7.0/package.tgz) locally. Supply the directory containing resources.json and its chunks. The second directory must contain numiscanvas-logo.svg, guide-obverse.jpg and guide-reverse.jpg. Use authorised local assets or your own substitutes. These files are excluded from Git.
+For a fresh checkout run `npm install` and `npx playwright install chromium`. Extract the [IMG.LY 1.7.0 resource package](https://staticimgly.com/@imgly/background-removal-data/1.7.0/package.tgz) locally. Supply the directory containing resources.json and its chunks. The second directory must contain numiscanvas-logo.svg, numiscanvas-dummy-obverse-1200px.png and numiscanvas-dummy-reverse-1200px.png. Use authorised local assets or your own substitutes. These files are excluded from Git. The sample loader places the transparent card artwork on white in memory so the demo can remove a background.
 
 ```powershell
 node assets.js C:\resources\package\dist C:\Projects\numiscanvas\public

@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises';
 import {extname} from 'node:path';
 import {execFileSync} from 'node:child_process';
 const build=execFileSync('git',['rev-parse','--short=12','HEAD'],{encoding:'utf8'}).trim();
-const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.svg':'image/svg+xml','.jpg':'image/jpeg','.txt':'text/plain','.md':'text/plain','.json':'application/json'};
+const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.svg':'image/svg+xml','.png':'image/png','.txt':'text/plain','.md':'text/plain','.json':'application/json'};
 export async function respond(req){
  const path=req.url==='/'?'/index.html':req.url;
  if(req.method!=='GET'||!/^\/(vendor\/)?[\w.-]+$/.test(path)||path.includes('..'))return {status:404};

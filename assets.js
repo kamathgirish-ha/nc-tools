@@ -26,4 +26,4 @@ for(const key of ['/models/isnet_fp16','/onnxruntime-web/ort-wasm-simd-threaded.
 writeFileSync(dest+'resources.json',JSON.stringify(manifest));
 copyFileSync('LICENSE','public/LICENSE.txt');
 copyFileSync(join(brand,'numiscanvas-logo.svg'),'public/brand.svg');
-for(const side of ['obverse','reverse']) copyFileSync(join(brand,'guide-'+side+'.jpg'),'public/guide-'+side+'.jpg');
+for(const side of ['obverse','reverse']) copyFileSync(join(brand,'numiscanvas-dummy-'+side+'-1200px.png'),'public/guide-'+side+'.png');

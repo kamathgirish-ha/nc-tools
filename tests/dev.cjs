@@ -22,8 +22,8 @@ const assert=require('node:assert/strict');
  for(const side of ['obverse','reverse']){
   if(side==='reverse'){
    await page.evaluate(async()=>{
-    const blob=await (await fetch('/guide-reverse.jpg')).blob();
-    window.source={getFile:async()=>new File([blob],'coin.R.jpg',{type:'image/jpeg'})};
+    const blob=await (await fetch(document.querySelector('.side:nth-child(2) img').src)).blob();
+    window.source={getFile:async()=>new File([blob],'coin.R.png',{type:'image/png'})};
     window.showOpenFilePicker=async()=>[window.source];
     window.showSaveFilePicker=async options=>{
      window.folderOK=options.startIn===window.source;
@@ -33,7 +33,7 @@ const assert=require('node:assert/strict');
     };
    });
    await click('.side:nth-child(2) .load');
-   await page.waitForFunction(()=>document.querySelector('.side:nth-child(2) .filename').textContent==='coin.R.jpg');
+   await page.waitForFunction(()=>document.querySelector('.side:nth-child(2) .filename').textContent==='coin.R.png');
   }
   await click('#remove');
   await page.waitForFunction(()=>!document.querySelector('#save').disabled||document.querySelector('#status').textContent.includes('failed'),null,{timeout:120000});
@@ -55,7 +55,7 @@ const assert=require('node:assert/strict');
    }
    return {changed,opaque,clear,width:a.naturalWidth,height:a.naturalHeight,same:a.naturalWidth===b.naturalWidth&&a.naturalHeight===b.naturalHeight};
   });
-  console.log(check);assert(check.same&&check.clear&&check.opaque&&!check.changed);
+  console.log(check);assert(check.width===1200&&check.height===1200&&check.same&&check.clear&&check.opaque&&!check.changed);
   await page.screenshot({path:'test-results/'+side+'.jpg',fullPage:true});
   await click('#plus');await click('#zoom');await click('#result');await click('#swatches .white');await click('#compare');
   if(side==='reverse'){
@@ -71,7 +71,7 @@ const assert=require('node:assert/strict');
  await page.setViewportSize({width:390,height:844});
  await page.screenshot({path:'test-results/mobile.jpg',fullPage:true});
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
- await page.locator('#file').setInputFiles('public/guide-reverse.jpg');
+ await page.locator('#file').setInputFiles('public/guide-reverse.png');
  await page.waitForFunction(()=>document.querySelector('#save').disabled&&!document.querySelector('#remove').disabled);
  await click('.side:first-child .pick');assert(await page.locator('#save').isEnabled());
  page.on('dialog',dialog=>dialog.accept());await click('#reset');assert(await page.locator('#empty').isVisible());

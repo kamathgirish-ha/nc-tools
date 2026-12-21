@@ -82,10 +82,21 @@ $('empty').onclick=()=>choose(current);
 $('sample').onclick=()=>task(0,async()=>{
  if(photos.some(p=>p.url)&&!confirm('Replace both photos with samples?'))return;
  for(const side of sides){
-  const name='guide-'+side.toLowerCase()+'.jpg';
+  const name='guide-'+side.toLowerCase()+'.png';
   const response=await fetch('/'+name);
   if(!response.ok)throw Error('Sample photos are unavailable.');
-  await setPhoto(sides.indexOf(side),new File([await response.blob()],name,{type:'image/jpeg'}));
+  // The Designer artwork is transparent. Give only the demo inputs a removable backdrop.
+  const image=await createImageBitmap(await response.blob());
+  const canvas=document.createElement('canvas');
+  canvas.width=image.width;canvas.height=image.height;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#fff';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.drawImage(image,0,0);
+  image.close();
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+  if(!blob)throw Error('Could not prepare the sample photo.');
+  await setPhoto(sides.indexOf(side),new File([blob],name,{type:'image/png'}));
  }
  select(0);
 });
