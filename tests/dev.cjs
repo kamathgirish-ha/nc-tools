@@ -23,7 +23,8 @@ const assert=require('node:assert/strict');
   }
   return [assessMask(5,1000,false),assessMask(990,1000,false),assessMask(500,1000,true)].every(Boolean)&&!assessMask(500,1000,false);
  }));
- assert.equal(await page.textContent('h1'),'Coin Background Remover');
+ assert.equal(await page.textContent('h1'),'NumisCut');
+ assert.equal(await page.title(),'NumisCut · NumisCanvas');
  assert(await page.evaluate(async()=>{
   const title=getComputedStyle(document.querySelector('h1'));
   const fonts=await document.fonts.load('32px "Yatra One"');
