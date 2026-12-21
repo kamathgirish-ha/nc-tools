@@ -9,7 +9,8 @@ const buildInfo=packaged?JSON.parse(readFileSync(metadata,'utf8')):null;
 const commit=packaged?buildInfo.commit:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8',cwd:new URL('./',import.meta.url)}).trim();
 if(!/^[0-9a-f]{40}$/.test(commit))throw Error('Invalid build commit');
 const build=commit.slice(0,12);
-const environment=process.env.NUMISCUT_ENV==='staging'?'staging':process.env.NUMISCUT_ENV==='production'?'production':'dev';
+if(packaged&&!buildInfo.preview&&!['staging','production'].includes(process.env.NUMISMASK_ENV))throw Error('Release package requires NUMISMASK_ENV=staging or production');
+const environment=process.env.NUMISMASK_ENV==='staging'?'staging':process.env.NUMISMASK_ENV==='production'?'production':'dev';
 if(buildInfo?.preview&&environment!=='dev')throw Error('Preview package must not be deployed');
 const types={'.ttf':'font/ttf','.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.svg':'image/svg+xml','.png':'image/png','.txt':'text/plain','.md':'text/plain','.json':'application/json','.map':'application/json'};
 export async function respond(req){
