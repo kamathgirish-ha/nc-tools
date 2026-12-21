@@ -93,6 +93,21 @@ const assert=require('node:assert/strict');
   const [download]=await Promise.all([page.waitForEvent('download',{timeout:4000}),click('#save')]);
   assert.equal(download.suggestedFilename(),'guide-'+side+'_transparent.png');
  }
+ // Check the processed comparison, including laptop height and wide monitors.
+ for(const [width,height] of [[320,568],[390,844],[768,1024],[844,390],[1024,768],[1280,720],[1366,768],[1920,1080],[2560,1440]]){
+  await page.setViewportSize({width,height});
+  const layout=await page.evaluate(()=>{
+   const rect=s=>document.querySelector(s).getBoundingClientRect();
+   return {width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight,
+    workspace:rect('.workspace').width,preview:rect('#cutout .pane').height,
+    stacked:rect('section').top>=rect('aside').bottom};
+  });
+  assert(layout.width<=width && layout.stacked===(width<=800),JSON.stringify(layout));
+  if(width>=1024){
+   assert(layout.height<=height+1 && layout.workspace>=width*.94,JSON.stringify(layout));
+   assert(layout.preview>=height*.44,JSON.stringify(layout));
+  }
+ }
  await page.setViewportSize({width:390,height:844});
  await page.screenshot({path:'test-results/mobile.jpg',fullPage:true});
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
