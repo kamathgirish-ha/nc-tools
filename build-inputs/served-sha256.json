@@ -5,6 +5,7 @@
   "public/guide-reverse.png": "02c3bd2bc1888d93c9f3f70ab12e1afab353a12d04fe0b284b4454d6f0e9097d",
   "public/vendor/LICENSE.md": "5ffb8eaf206c79f334260d6373dc8deda5235901d14e0c34e9b77e4c82cecb87",
   "public/vendor/ThirdPartyLicenses.json": "eba4ac100517b843319664012fb7255c182862b99672aa0b7161ae421e804ade",
+  "public/vendor/imgly-data-ThirdPartyLicenses.txt": "4510fcb823d5c668e1086078fde0b8a631d37ce29b1230ac8f3fd59595f9e534",
   "public/vendor/imgly.mjs": "1bac0a7afd5d6a32bca8032f5e14f292e9b800fee3f2e9931fe79ee70bd9a7fd",
   "public/vendor/index.mjs.map": "8cdc026f07ed4541813bf101121e643ed0f118bf7ba12a23a90a9d1a84ad4730",
   "public/vendor/iota-array-LICENSE.txt": "e67aed7df22dc8031e4fcf5338fe91cb33e3817e5c58a99a2a2802eea9069791",
@@ -15,6 +16,6 @@
   "public/vendor/onnxruntime-ThirdPartyNotices.txt": "8c06e8cff286a4a117b3b246a4c7da68428a144af757823db50e3d6520941ec6",
   "public/vendor/ort.min.mjs.map": "f50de3daff1aaae0726975bd1bdf09592c39e1899653d3dd4b08a96298e08a3d",
   "public/vendor/ort.mjs": "f04e7c794f156c0e2b109497456c3abea148f4c8bd234230e94bc2f571716a92",
-  "public/vendor/resources.json": "e10d20ca08fd6c81295f6a29dcf395f6f3ab9bb02905eaa4710276730f0ded19",
+  "public/vendor/resources.json": "b1eaf46b96a8bcb1a79b3665088fb37e64cc4ffe9fd80bf87b1856d80645a86e",
   "public/vendor/zod-LICENSE.txt": "0225e7c0a96845a7477cd44d75d3dc9c999f673454efa84b54e218415055eece"
 }

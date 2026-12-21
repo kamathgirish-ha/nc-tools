@@ -25,7 +25,7 @@ if(!resourceDir){
  const archive=join(work,'resources.tgz');writeFileSync(archive,await download('https://staticimgly.com/@imgly/background-removal-data/1.7.0/package.tgz'));
  // Extract only the explicitly pinned resource entries, not arbitrary siblings.
  const manifest=JSON.parse(readFileSync('build-inputs/resources.json'));
- const paths=['resources.json',...new Set(Object.values(manifest).flatMap(x=>x.chunks.map(c=>c.name)))];
+ const paths=['resources.json',...manifest['/models/isnet_fp16'].chunks.map(c=>c.name)];
  const dir=join(work,'resources');mkdirSync(dir);
  const members=execFileSync('tar',['-tzf',archive],{encoding:'utf8'}).split(/\r?\n/);
  const prefix=['package/dist/','package/',''].find(p=>paths.every(name=>members.includes(p+name)));

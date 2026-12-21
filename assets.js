@@ -19,7 +19,7 @@ for(const name of readdirSync('licensing').filter(name=>name.endsWith('.txt'))) 
 const resources=JSON.parse(readFileSync(join(root,'resources.json')));
 const pinned=JSON.parse(readFileSync('build-inputs/resources.json'));
 const manifest={};
-for(const key of ['/models/isnet_fp16','/onnxruntime-web/ort-wasm-simd-threaded.wasm','/onnxruntime-web/ort-wasm-simd-threaded.mjs']){
+for(const key of ['/models/isnet_fp16']){
  const entry=resources[key];
  if(JSON.stringify(entry)!==JSON.stringify(pinned[key]))throw Error('Unexpected resource manifest entry '+key);
  for(const {name,hash} of entry.chunks){
@@ -27,6 +27,21 @@ for(const key of ['/models/isnet_fp16','/onnxruntime-web/ort-wasm-simd-threaded.
   if(!/^[a-f0-9]{64}$/.test(name)||hash!==name||createHash('sha256').update(data).digest('hex')!==hash) throw Error('Invalid asset '+name);
   writeFileSync(dest+name,data);
  }
+ manifest[key]=entry;
+}
+// The data package declares a development build of ORT. Use the stable WASM
+// and loader from the same verified npm archive as ort.min.mjs instead.
+for(const file of ['ort-wasm-simd-threaded.wasm','ort-wasm-simd-threaded.mjs']){
+ const key='/onnxruntime-web/'+file,entry=pinned[key];
+ const data=readFileSync(join(ort,'dist',file));
+ if(data.length!==entry.size)throw Error('Unexpected runtime size '+file);
+ let end=0;
+ for(const {name,hash,offsets:[start,stop]} of entry.chunks){
+  if(start!==end||stop<=start||stop>data.length||name!==hash||!/^[a-f0-9]{64}$/.test(hash))throw Error('Invalid runtime chunk');
+  const part=data.subarray(start,stop);if(createHash('sha256').update(part).digest('hex')!==hash)throw Error('Runtime SHA256 mismatch '+file);
+  writeFileSync(dest+name,part);end=stop;
+ }
+ if(end!==data.length)throw Error('Incomplete runtime manifest '+file);
  manifest[key]=entry;
 }
 writeFileSync(dest+'resources.json',JSON.stringify(manifest));
