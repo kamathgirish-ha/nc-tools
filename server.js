@@ -14,7 +14,7 @@ const environment=process.env.NUMISMASK_ENV==='staging'?'staging':process.env.NU
 if(buildInfo?.preview&&environment!=='dev')throw Error('Preview package must not be deployed');
 const id=process.env.NUMISMASK_GA_MEASUREMENT_ID||'';
 const measurementId=process.env.NUMISMASK_ANALYTICS_ENABLED==='true'&&environment!=='dev'&&/^G-[A-Z0-9]{6,20}$/.test(id)&&
- (environment==='staging'?id==='G-CZ66DY0L4Y':id!=='G-CZ66DY0L4Y')?id:'';
+ (environment==='staging'?id==='G-T02WER7RK5':id==='G-ZEFWVD1CFK')?id:'';
 const appCsp="default-src 'self'; img-src 'self' blob: data:; script-src 'self' blob: 'unsafe-eval' 'sha256-YNIbINzjZhRD9qSLBfYG+AV5lEivxBLKa0BkXj5ioco='; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'";
 const analyticsCsp="default-src 'none'; script-src 'self' https://www.googletagmanager.com; img-src https://www.googletagmanager.com https://*.google-analytics.com; connect-src https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; frame-ancestors 'self'; base-uri 'none'; form-action 'none'";
 const types={'.ttf':'font/ttf','.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.svg':'image/svg+xml','.png':'image/png','.txt':'text/plain','.md':'text/plain','.json':'application/json','.map':'application/json'};

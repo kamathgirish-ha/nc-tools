@@ -1,6 +1,6 @@
 // Shared first-party choice, with independent staging and production cookies.
 export function consentEnvironment(host=location.hostname){
- if(['staging.numiscanvas.com','tools-staging.numiscanvas.com'].includes(host))return 'staging';
+ if(['app-staging.numiscanvas.com','tools-staging.numiscanvas.com'].includes(host))return 'staging';
  if(['app.numiscanvas.com','tools.numiscanvas.com'].includes(host))return 'production';
  return 'dev';
 }
