@@ -7,5 +7,14 @@ export function eventPayload(name,params={}){
 export function analyticsConfig(){
  const env=document.querySelector('meta[name=numismask-env]')?.content,id=document.querySelector('meta[name=numismask-ga]')?.content;
  const host=env==='staging'?'tools-staging.numiscanvas.com':env==='production'?'tools.numiscanvas.com':null;
- return host&&location.hostname===host&&location.protocol==='https:'&&id===(env==='staging'?'G-T02WER7RK5':'G-ZEFWVD1CFK')?{env,id}:null;
+ const validMeasurementId =
+    typeof id === 'string' &&
+    /^G-[A-Z0-9]{6,20}$/.test(id);
+
+return host &&
+    location.hostname === host &&
+    location.protocol === 'https:' &&
+    validMeasurementId
+        ? { env, id }
+        : null;
 }

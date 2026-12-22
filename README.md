@@ -53,4 +53,24 @@ GitHub Actions installs the locked test tooling, downloads assets from their pin
 Once distribution is approved, deploy the exact CI-tested main archive to `/home/magicsol/tools-staging.numiscanvas.com`, preserving the existing host configuration and previous build outside the application directory. Configure protected Staging access before uploading, verify application root and startup file `server.js`, set `NUMISMASK_ENV=staging` (release packages require an explicit Staging or Production environment) and restart the app. Verify HTTPS redirect, `/health` commit, source/licence links, image processing on desktop/mobile, and analytics disabled/enabled. Do not change Production. Roll back by restoring the previous complete package and restarting. Never replace `.htaccess`, Node virtual environment or host-provided configuration with the application archive.
 ## Optional analytics (CCAS-62)
 
-Dev never sends Google Analytics. Staging requires `NUMISMASK_ENV=staging`, `NUMISMASK_ANALYTICS_ENABLED=true`, and `NUMISMASK_GA_MEASUREMENT_ID=G-T02WER7RK5`; production uses `NUMISMASK_ENV=production` and `NUMISMASK_GA_MEASUREMENT_ID=G-ZEFWVD1CFK`. The shared consent sibling is https://app-staging.numiscanvas.com in Staging and https://app.numiscanvas.com in Production. The browser additionally validates the matching HTTPS hostname. No tag is injected before consent. The shared versioned preference cookie is scoped to numiscanvas.com with separate environment names, a 180-day expiry, and no user identifier; Designer and NumisMask must deploy the same contract. Google code runs in a dedicated frame separate from the image UI; withdrawing removes the frame and clears NumisMask-prefixed cookies. No pre-consent events are buffered. Automated tests mock Google's script and sibling domains; verify actual GA Realtime, enhanced measurement settings, shared-cookie propagation and withdrawal on deployed Staging. Finalize draft privacy notices before release. Analytics cookies are app-specific, so the same GA property does not automatically mean a shared GA visitor identifier.
+Dev never sends Google Analytics. Analytics configuration is supplied at runtime through environment variables:
+
+| Environment variable | Purpose |
+|---|---|
+| `NUMISMASK_ENV` | Deployment environment: `dev`, `staging` or `production`. |
+| `NUMISMASK_ANALYTICS_ENABLED` | Analytics is enabled only when explicitly set to `true`. |
+| `NUMISMASK_GA_MEASUREMENT_ID` | The GA4 Measurement ID assigned to the deployment environment. |
+
+Measurement IDs must be configured in the hosting environment and must not be hardcoded in application source code. The same release artifact supports both Staging and Production without code changes.
+
+Analytics remains disabled when the environment is unsupported, enablement is missing or invalid, or the Measurement ID is missing or malformed. The deployment operator must independently verify that the configured Measurement ID belongs to the correct application and environment before enabling analytics.
+
+The shared consent sibling is https://app-staging.numiscanvas.com in Staging and https://app.numiscanvas.com in Production. The browser additionally validates the matching HTTPS hostname.
+
+No tag is injected before consent. The shared versioned preference cookie is scoped to numiscanvas.com with separate environment names, a 180-day expiry, and no user identifier; Designer and NumisMask must deploy the same contract.
+
+Google code runs in a dedicated frame separate from the image UI; withdrawing removes the frame and clears NumisMask-prefixed cookies. No pre-consent events are buffered.
+
+Automated tests use synthetic Measurement IDs and mock Google's script and sibling domains. Verify actual GA Realtime, enhanced measurement settings, shared-cookie propagation and withdrawal on deployed Staging. Finalize draft privacy notices before release.
+
+Analytics cookies are app-specific, so the same GA property does not automatically mean a shared GA visitor identifier.
